@@ -1,0 +1,10 @@
+# Naturametrics (UmaTerra suite): public and free to read and cite.
+User-agent: *
+Allow: /
+# Reflex's live-session socket, upload endpoint, JSON/data endpoints and export downloads.
+Disallow: /_event
+Disallow: /_upload
+Disallow: /_demonstracao/
+Disallow: /download/
+
+Sitemap: https://naturametrics.umaterra.com.br/sitemap.xml

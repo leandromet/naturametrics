@@ -83,6 +83,7 @@ def _share(route: str, title: str, description: str, image: str, locale: str) ->
         "description": description,
         "image": image_url,
         "meta": [
+            *_canonical(route),
             rx.el.meta(property="og:type", content="website"),
             rx.el.meta(property="og:site_name", content="Naturametrics · UmaTerra"),
             rx.el.meta(property="og:title", content=title),
@@ -97,6 +98,17 @@ def _share(route: str, title: str, description: str, image: str, locale: str) ->
             rx.el.meta(name="twitter:image", content=image_url),
         ],
     }
+
+# Search engines and AI answer tools read these before any JavaScript runs. Reflex adds no
+# canonical link of its own, and the server answers /x with a redirect to /x/, so every page
+# names its trailing-slash URL as canonical. assets/sitemap.xml lists exactly these URLs
+# (tests/test_seo.py keeps the two in step).
+SEO_SITE = "https://naturametrics.umaterra.com.br"
+
+
+def _canonical(route: str) -> list:
+    return [rx.el.link(rel="canonical", href=SEO_SITE + (route.rstrip("/") + "/"))]
+
 
 app.add_page(
     index,
@@ -119,6 +131,7 @@ app.add_page(
 app.add_page(
     demonstracao,
     route="/demonstracao",
+    meta=_canonical("/demonstracao"),
     title="Naturametrics — demonstração passo a passo",
     description=(
         "Como ler a paisagem em volta de um ponto, raio por raio: MapBiomas, "
@@ -130,6 +143,7 @@ app.add_page(
 app.add_page(
     walkthrough,
     route="/walkthrough",
+    meta=_canonical("/walkthrough"),
     title="Naturametrics — step-by-step walkthrough",
     description=(
         "How to read the landscape around a point, one radius at a time: the "
@@ -141,6 +155,7 @@ app.add_page(
 app.add_page(
     walkthrough_usa,
     route="/walkthrough/usa",
+    meta=_canonical("/walkthrough/usa"),
     title="Naturametrics — step-by-step walkthrough (USA)",
     description=(
         "How to read the landscape around a point in the United States, one layer at a time: "
@@ -152,6 +167,7 @@ app.add_page(
 app.add_page(
     walkthrough_brasil,
     route="/walkthrough/brazil",
+    meta=_canonical("/walkthrough/brazil"),
     title="Naturametrics — step-by-step walkthrough (Brazil)",
     description=(
         "How to read the landscape around a point, one radius at a time: "

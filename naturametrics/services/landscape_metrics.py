@@ -156,6 +156,26 @@ def _summary_from_properties(
     return summary, hist_records
 
 
+def _pixel_area_reduce(image: Any, fc: Any) -> Any:
+    """Mean true pixel area (m²) per zone, measured on the grid of ``image`` — the image whose pixels
+    the histogram, the patches and the edge count.
+
+    ``pixelArea()`` reduced without ``crs`` is sampled on a lat/long grid, where a "30 m" pixel covers
+    900 m² only at the equator (790 m² at 28°N, 580 m² at 50°N), while NLCD and the AAFC inventory
+    (both Albers) count true 900 m² pixels: every area on the USA and Canada pages came out low, by
+    1.14× at Aransas and 1.55× on Vancouver Island (found 2026-11-16; same cause as
+    canada/services/aci_history._pixel_area_call, found 2026-10-29). MapBiomas is natively lat/long,
+    so the Brazil page's numbers do not change.
+    """
+    import ee
+
+    return ee.Image.pixelArea().reduceRegions(
+        collection=fc, reducer=ee.Reducer.mean(),
+        scale=EE_DEFAULT_SCALE_M, tileScale=EE_TILE_SCALE,
+        # a stacked image carries one projection per band (all the same grid): read the first
+        crs=image.select(0).projection())
+
+
 def _landscape_metrics_from_collection(
     fc: Any,
     *,
@@ -187,9 +207,7 @@ def _landscape_metrics_from_collection(
     patch_reduced = _vector_patch_stats(image, fc, EE_DEFAULT_SCALE_M, EE_TILE_SCALE, EE_MAX_PIXELS)
     edge_reduced = edge.reduceRegions(collection=fc, reducer=ee.Reducer.mean(),
                                       scale=EE_DEFAULT_SCALE_M, tileScale=EE_TILE_SCALE)
-    area_reduced = ee.Image.pixelArea().reduceRegions(
-        collection=fc, reducer=ee.Reducer.mean(),
-        scale=EE_DEFAULT_SCALE_M, tileScale=EE_TILE_SCALE)
+    area_reduced = _pixel_area_reduce(image, fc)
 
     hist_info = reduced.getInfo()
     patch_info = largest_info = mesh_info = patch_reduced.getInfo()
@@ -241,7 +259,7 @@ def _landscape_metrics_from_collection(
         dataset_id=dataset_id or mb.MAPBIOMAS_COLLECTIONS[mb.MAPBIOMAS_DEFAULT_COLLECTION],
         bands=[band_name or mb.band_for_year(year)], scale_m=EE_DEFAULT_SCALE_M,
         reducer="frequencyHistogram + reduceToVectors patches + neighbourhood edge",
-        pixel_area_basis="mean ee.Image.pixelArea() per buffer",
+        pixel_area_basis="mean ee.Image.pixelArea() per buffer, on the land-cover image's own grid",
         max_pixels=EE_MAX_PIXELS, tile_scale=EE_TILE_SCALE,
         geometry=geometry,
         extra={"year": year, "buffer_mode": mode, "buffer_shape": shape,

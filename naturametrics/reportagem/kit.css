@@ -28,6 +28,14 @@
   --rp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --rp-topo: 46px;
 }
+/* telas largas de computador: a história inteira ampliada (como o zoom do navegador), para não sobrar vazio nas laterais.
+   Em 1920 × 1080 equivale a 130%. As alturas em vh são divididas por --rp-z para continuar cabendo na janela. */
+:root { --rp-z: 1; }
+@media (min-width: 1640px) and (min-height: 760px) { :root { --rp-z: 1.12; } }
+@media (min-width: 1780px) and (min-height: 820px) { :root { --rp-z: 1.22; } }
+@media (min-width: 1880px) and (min-height: 860px) { :root { --rp-z: 1.3; } }
+@media (min-width: 2400px) and (min-height: 1200px) { :root { --rp-z: 1.6; } }
+html { zoom: var(--rp-z); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) #rp-raiz {
     --rp-fundo: #121416; --rp-tinta: #e8e6e1; --rp-tinta2: #a6a8ab; --rp-linha: #2a2d31;
@@ -91,13 +99,13 @@
   position: relative; display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); gap: 32px;
   max-width: 1880px; margin: 0 auto; padding: 0 24px;
 }
-.rp-passos { position: relative; z-index: 2; padding: 28vh 0 30vh; }
+.rp-passos { position: relative; z-index: 2; padding: calc(28vh / var(--rp-z, 1)) 0 calc(30vh / var(--rp-z, 1)); }
 .rp-passo {
-  margin: 0 0 72vh; padding: 20px 22px 18px; background: var(--rp-fundo); border: 1px solid var(--rp-linha); border-radius: 4px;
+  margin: 0 0 calc(72vh / var(--rp-z, 1)); padding: 20px 22px 18px; background: var(--rp-fundo); border: 1px solid var(--rp-linha); border-radius: 4px;
   box-shadow: 0 2px 14px var(--rp-sombra); opacity: .42; transition: opacity .3s; position: relative;
 }
 .rp-passo.ativo { opacity: 1; }
-.rp-passo:last-child { margin-bottom: 18vh; }
+.rp-passo:last-child { margin-bottom: calc(18vh / var(--rp-z, 1)); }
 .rp-passo .num { position: absolute; top: -13px; left: 18px; font: 700 12px/24px var(--rp-sans); min-width: 26px; height: 24px; text-align: center; border-radius: 12px; background: var(--rp-tinta); color: var(--rp-fundo); }
 .rp-passo h2 { font: 700 23px/1.25 var(--rp-serif); margin: 4px 0 10px; }
 .rp-passo p { margin: 0 0 12px; font-size: 17px; }
@@ -109,7 +117,7 @@
 .rp-passo ul { margin: 0 0 12px; padding-left: 20px; font-size: 16px; }
 
 .rp-figura {
-  position: sticky; top: var(--rp-topo); height: calc(100vh - var(--rp-topo)); height: calc(100dvh - var(--rp-topo));
+  position: sticky; top: var(--rp-topo); height: calc(calc(100vh / var(--rp-z, 1)) - var(--rp-topo)); height: calc(calc(100dvh / var(--rp-z, 1)) - var(--rp-topo));
   display: flex; align-items: center; padding: 12px 0;
 }
 
@@ -161,7 +169,7 @@
 .rp-mapa-legenda span { display: inline-block; margin-right: 10px; white-space: nowrap; }
 .rp-mapa-legenda b { display: block; color: var(--pg-tinta); font-size: 11.5px; }
 .rp-painel { overflow: auto; min-height: 0; padding: 10px 18px 12px; scrollbar-width: thin; }
-.rp-fig-area[data-mapa="grande"] .rp-painel { max-height: 36vh; }
+.rp-fig-area[data-mapa="grande"] .rp-painel { max-height: calc(36vh / var(--rp-z, 1)); }
 .rp-fig-area[data-mapa="grande"] .rp-painel:not(:has(.rp-camada.ativa)) { padding: 0; }
 .rp-fig-area[data-mapa="lado"] .rp-painel { border-left: 1px solid var(--pg-linha); }
 .rp-fig-estado { padding: 26px 10px; color: var(--pg-tinta3); font-size: 15px; }
@@ -187,12 +195,12 @@
 
 /* gráficos SVG (kit.js): a largura manda, mas a altura não pode passar do
    painel — com max-height o desenho encolhe centrado (preserveAspectRatio) */
-.rp-sv { width: 100%; height: auto; display: block; font-family: var(--rp-sans); max-height: var(--rp-sv-max, 30vh); }
-.rp-fig-area[data-mapa="grande"] { --rp-sv-max: 22vh; }
-.rp-fig-area[data-mapa="meio"] { --rp-sv-max: calc(50vh - 150px); }
-.rp-fig-area[data-mapa="pequeno"] { --rp-sv-max: calc(62vh - 170px); }
-.rp-fig-area[data-mapa="oculto"] { --rp-sv-max: calc(100vh - 260px); }
-.rp-fig-area[data-mapa="lado"] { --rp-sv-max: calc(100vh - 320px); }
+.rp-sv { width: 100%; height: auto; display: block; font-family: var(--rp-sans); max-height: var(--rp-sv-max, calc(30vh / var(--rp-z, 1))); }
+.rp-fig-area[data-mapa="grande"] { --rp-sv-max: calc(22vh / var(--rp-z, 1)); }
+.rp-fig-area[data-mapa="meio"] { --rp-sv-max: calc(calc(50vh / var(--rp-z, 1)) - 150px); }
+.rp-fig-area[data-mapa="pequeno"] { --rp-sv-max: calc(calc(62vh / var(--rp-z, 1)) - 170px); }
+.rp-fig-area[data-mapa="oculto"] { --rp-sv-max: calc(calc(100vh / var(--rp-z, 1)) - 260px); }
+.rp-fig-area[data-mapa="lado"] { --rp-sv-max: calc(calc(100vh / var(--rp-z, 1)) - 320px); }
 .rp-sv text { font-family: var(--rp-sans); }
 .rp-sv .eixo { font: 11.5px var(--rp-mono); fill: var(--pg-tinta3); }
 .rp-sv .eixo.forte { fill: var(--pg-tinta); font-weight: 700; }
@@ -289,12 +297,12 @@
   .rp-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .rp-numeros b { font-size: 28px; }
   .rp-scrolly { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 10px; }
-  .rp-figura { order: -1; height: 72vh; height: 72dvh; padding: 6px 0; z-index: 1; background: var(--rp-fundo); }
+  .rp-figura { order: -1; height: calc(72vh / var(--rp-z, 1)); height: calc(72dvh / var(--rp-z, 1)); padding: 6px 0; z-index: 1; background: var(--rp-fundo); }
   /* a coluna de texto cobre a figura inteira: só os cartões pegam o toque, o vão entre eles deixa
      chegar aos botões do mapa (e o gesto de rolar sobe do mapa para a página do mesmo jeito) */
-  .rp-passos { padding: 4vh 6px 10vh; pointer-events: none; }
+  .rp-passos { padding: calc(4vh / var(--rp-z, 1)) 6px calc(10vh / var(--rp-z, 1)); pointer-events: none; }
   .rp-passo { pointer-events: auto; }
-  .rp-passo { margin-bottom: 64vh; opacity: 1; background: color-mix(in srgb, var(--rp-fundo) 95%, transparent); padding: 18px 16px 14px; }
+  .rp-passo { margin-bottom: calc(64vh / var(--rp-z, 1)); opacity: 1; background: color-mix(in srgb, var(--rp-fundo) 95%, transparent); padding: 18px 16px 14px; }
   .rp-passo p { font-size: 16px; }
   .rp-fig-corpo { grid-template-columns: minmax(0, 1fr); }
   .rp-pagina { display: none; }

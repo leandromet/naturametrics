@@ -28,6 +28,11 @@
   "use strict";
   if (window.Reportagem) return;
 
+  // ampliação da história em telas largas (kit.css: html { zoom: var(--rp-z) }). Medidas da janela e do mouse
+  // (clientX, getBoundingClientRect, innerWidth) vêm em pixels da tela; estilos em px são multiplicados pelo zoom,
+  // então posições calculadas a partir delas são divididas por rpZ().
+  function rpZ() { var z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+  window.rpZ = rpZ;
   var LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
   var LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
   var LEAFLET_CSS_SRI = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";
@@ -392,9 +397,9 @@
       var linha = el.querySelector(".rp-cortina-linha"), faixa = el.querySelector("input");
       var itens = topo.map(function (c) { var o = c.options.opacity; c.setOpacity(op); return { camada: c, img: c.getElement(), op: o }; });
       function atualizar() {
-        var c = caixa.getBoundingClientRect(), x = c.width * f;
-        linha.style.left = x + "px";
-        itens.forEach(function (t) { var r = t.img.getBoundingClientRect(); t.img.style.clipPath = "inset(0 0 0 " + Math.max(0, c.left + x - r.left) + "px)"; });
+        var c = caixa.getBoundingClientRect(), x = c.width * f, z = rpZ();
+        linha.style.left = x / z + "px";
+        itens.forEach(function (t) { var r = t.img.getBoundingClientRect(); t.img.style.clipPath = "inset(0 0 0 " + Math.max(0, c.left + x - r.left) / z + "px)"; });
       }
       faixa.addEventListener("input", function () { f = faixa.value / 100; atualizar(); });
       // a barra não arrasta nem amplia o mapa
@@ -495,9 +500,9 @@
       e.preventDefault();
       pop.innerHTML = li.innerHTML;
       pop.hidden = false;
-      var r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-      pop.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left - 20)) + "px";
-      pop.style.top = (r.bottom + h + 12 < window.innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)) + "px";
+      var z = rpZ(), r = b.getBoundingClientRect(), w = pop.offsetWidth * z, h = pop.offsetHeight * z;
+      pop.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left - 20)) / z + "px";
+      pop.style.top = (r.bottom + h + 12 < window.innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)) / z + "px";
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharNota(); });
     raiz.addEventListener("scroll", fecharNota, { passive: true });

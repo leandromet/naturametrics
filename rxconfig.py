@@ -18,5 +18,18 @@ config = rx.Config(
     log_level=os.environ.get("REFLEX_LOG_LEVEL", "info"),
     frontend_port=int(os.environ.get("PORT", 3010)),
     backend_port=int(os.environ.get("BACKEND_PORT", 8011)),
-    disable_plugins=["reflex.plugins.sitemap.SitemapPlugin"],
+    # The theme lives here since Reflex 0.9 (App(theme=...) is deprecated). The accent
+    # matches components/layout.py ACCENT; rxconfig cannot import the app package.
+    plugins=[
+        rx.plugins.RadixThemesPlugin(
+            theme=rx.theme(appearance="light", accent_color="jade", radius="medium"),
+        ),
+    ],
+    # sitemap.xml is our own, so Reflex's generator stays off.
+    disable_plugins=[rx.plugins.SitemapPlugin],
+    # Cloud Run puts exactly one proxy (Google's front end) in front of the app; it
+    # appends the visitor's address to X-Forwarded-For. Since Reflex 0.10.1 that
+    # header is ignored unless trusted, and router.session.client_ip (the export
+    # rate limit's key) would be Google's address for every visitor.
+    trusted_proxy_hops=int(os.environ.get("TRUSTED_PROXY_HOPS", "1")),
 )

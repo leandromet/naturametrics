@@ -107,7 +107,15 @@ def test_state_class_unwraps_a_state_proxy():
     from naturametrics.state._proxy import state_class
 
     real = AppState(_reflex_internal_init=True)
-    proxy = StateProxy(real)
+    # Since Reflex 0.11 a StateProxy reads the running event's token from
+    # EventContext; outside a real event, give it one.
+    from types import SimpleNamespace
+    from unittest import mock
+
+    from reflex.istate import proxy as proxy_mod
+
+    with mock.patch.object(proxy_mod.EventContext, "get", return_value=SimpleNamespace(token="test")):
+        proxy = StateProxy(real)
 
     # The precise failure this helper exists to prevent.
     with pytest.raises(AttributeError):

@@ -2,7 +2,7 @@
 # See doc/08-dev-environment.md §3 for what is deliberately absent and why.
 
 # Core
-reflex==0.8.27              # same minor as Yvynation, so its component API matches
+reflex==0.11.0              # same minor as Yvynation, so its component API matches
 sqlalchemy>=2.0,<2.1          # SQLAlchemy 2.1 made greenlet optional (the
                               # "asyncio" extra); reflex 0.8.27 uses the async
                               # engine via sqlmodel, so a fresh 2.1 install

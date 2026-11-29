@@ -16,7 +16,6 @@ from .usa.pages.index import usa_index
 from .usa.state import USState
 from .world.pages.index import world_index
 from .world.state import WorldState
-from .components.layout import ACCENT
 from .config.settings import GA_MEASUREMENT_ID
 from .pages.demonstracao import demonstracao, walkthrough, walkthrough_brasil, walkthrough_usa
 from .pages.index import index
@@ -44,7 +43,6 @@ def _ga_head_components() -> list[rx.Component]:
 
 
 app = rx.App(
-    theme=rx.theme(appearance="light", accent_color=ACCENT, radius="medium"),
     style={"fontFamily": "Inter, system-ui, sans-serif"},
     head_components=[
         # Without this, mobile browsers lay the page out at ~980px and then zoom

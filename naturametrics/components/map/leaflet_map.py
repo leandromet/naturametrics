@@ -17,12 +17,11 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import reflex as rx
-from reflex.constants.compiler import Hooks
 from reflex.event import EventHandler, passthrough_event_spec
 from reflex.utils.format import format_prop, wrap
 from reflex.event import EventChain
 from reflex.utils.imports import ImportVar
-from reflex.vars.base import Var, VarData
+from reflex.vars.base import Var
 
 _HOOK_JS = (Path(__file__).parent / "leaflet_map.js").read_text(encoding="utf-8")
 
@@ -247,13 +246,9 @@ class LeafletMap(rx.el.Div):
             f"{self.overlays!s}, {self.vectors!s}, {handler}, {hover}, {select}, "
             f"{area}, {draw}, {layer_meta})"
         )
-        return [
-            Var(
-                expr,
-                _var_type="str",
-                _var_data=VarData(position=Hooks.HookPosition.POST_TRIGGER),
-            )
-        ]
+        # Reflex ≥ 0.10.1 renders hooks in declaration order, after its own
+        # (the event-loop context the handlers above call), so no position is needed.
+        return [Var(expr, _var_type="str")]
 
 
 leaflet_map = LeafletMap.create

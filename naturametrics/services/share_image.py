@@ -280,7 +280,8 @@ def _pct(value: float, lang: str, short: bool = False) -> str:
     return fmt_pct(value, 0, "en")                          # "61%": no space, so it never breaks a line
 
 
-def sentence(f: Finding, lang: str, square: bool = False) -> str:
+def sentence(f: Finding, lang: str, square: bool = False, area: str = "") -> str:
+    """``area``: the words for a place that is neither a circle nor a square ("of the chosen area")."""
     L = text_lang(lang)
     words = TEXT[L]
     a, b = _pct(f.a, L), _pct(f.b, L)
@@ -291,7 +292,7 @@ def sentence(f: Finding, lang: str, square: bool = False) -> str:
         if f.peak:
             key += "_" + f.peak[2]
     return words[key].format(
-        opens=GROUP_TEXT[L][f.group][1], a=a, b=b, area=words["square" if square else "circle"],
+        opens=GROUP_TEXT[L][f.group][1], a=a, b=b, area=area or words["square" if square else "circle"],
         y0=f.y0, y1=f.y1, yp=f.peak[0] if f.peak else "", p=_pct(f.peak[1], L) if f.peak else "")
 
 

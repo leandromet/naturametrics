@@ -21,6 +21,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ...state._address import AddressMixin
+from ...state._result_view import ResultViewMixin
 from ...state._share import ShareImageMixin
 from ._analysis import USAnalysisMixin
 from ._export import USExportMixin
@@ -31,7 +32,7 @@ from ._search import USSearchMixin
 from ._ui import USUIMixin
 
 
-class USState(AddressMixin, ShareImageMixin, USAnalysisMixin, USExportMixin, USGbifMixin,
+class USState(AddressMixin, ResultViewMixin, ShareImageMixin, USAnalysisMixin, USExportMixin, USGbifMixin,
                   USLayersMixin, USPointMixin, USSearchMixin,
                   USUIMixin, rx.State):
     """Root state for the ``/usa`` route."""
@@ -39,6 +40,9 @@ class USState(AddressMixin, ShareImageMixin, USAnalysisMixin, USExportMixin, USG
     def _share_page(self):
         from ..services.share_image import USA
         return USA
+
+    def _page_key(self):
+        return "us"
 
     def _share_map_year(self):
         return self.nlcd_year if self.show_nlcd else None

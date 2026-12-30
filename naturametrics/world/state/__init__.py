@@ -21,6 +21,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ...state._address import AddressMixin
+from ...state._result_view import ResultViewMixin
 from ...state._share import ShareImageMixin
 from ._analysis import WorldAnalysisMixin
 from ._export import WorldExportMixin
@@ -32,7 +33,7 @@ from ._search import WorldSearchMixin
 from ._ui import WorldUIMixin
 
 
-class WorldState(AddressMixin, ShareImageMixin, WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
+class WorldState(AddressMixin, ResultViewMixin, ShareImageMixin, WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
                   WorldLayersMixin, WorldPointMixin, WorldSearchMixin,
                   WorldUIMixin, rx.State):
     """Root state for the ``/usa`` route."""
@@ -40,6 +41,9 @@ class WorldState(AddressMixin, ShareImageMixin, WorldAnalysisMixin, WorldClimate
     def _share_page(self):
         from ..services.share_image import WORLD
         return WORLD
+
+    def _page_key(self):
+        return "world"
 
     def _share_map_year(self):
         return self.glc_year if self.show_glc else None

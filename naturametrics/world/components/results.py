@@ -9,6 +9,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ...components.place_link import copy_link_button
+from ...components import result_view as view
 from ...components.panel_kit import biomass_panel, metrics_panel, right_tabs
 
 from .gbif_panel import gbif_buffer_panel
@@ -92,6 +93,7 @@ def _land_cover_panel() -> rx.Component:
             width="100%", align="center", justify="between",
             wrap="wrap", gap="0.5rem",
         ),
+        view.class_switch(S),
         rx.cond(
             S.analysis_running,
             rx.center(
@@ -352,8 +354,10 @@ def results_drawer() -> rx.Component:
         rx.cond(
             S.has_point | S.analysis_running,
             rx.fragment(
+                rx.box(view.opening(S), padding=view.OPENING_PADDING),
                 rx.flex(
-                    rx.box(_land_cover_panel(), flex="1 1 50%", min_width="0"),
+                    rx.vstack(_land_cover_panel(), view.then_now(S), flex="1 1 50%", min_width="0", spacing="5",
+                              width="100%", align_items="stretch"),
                     rx.box(
                         right_tabs([
                             ("dist", S.tr["tab_dist"], _tab_dist()),

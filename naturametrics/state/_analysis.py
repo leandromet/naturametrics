@@ -26,6 +26,7 @@ from ..services.ibge_vegetation import bucket_matrix, mapbiomas_comparison
 from ..services.vegetation_age import age_summary, buffer_forest_age_histogram, point_forest_age_series
 from ..services.geo import CoordinateError, point
 from ..services.mapbiomas_history import land_cover_history, point_pixel_series
+from ..services.result_view import simple_figure, summary_rows as simple_rows
 
 logger = logging.getLogger(__name__)
 
@@ -446,6 +447,10 @@ class AnalysisMixin(rx.State, mixin=True):
     def history_figure(self) -> go.Figure:
         import pandas as pd
 
+        if self.class_view == "simple":
+            return simple_figure(self._page_key(), self._view_records(), self._view_radius(),
+                                 self.language, self.normalise_chart)
+
         df = pd.DataFrame(self._chart_records())
         return land_cover_history_figure(
             df, self._chart_radius, lang=self.language,
@@ -487,6 +492,9 @@ class AnalysisMixin(rx.State, mixin=True):
     def summary_rows(self) -> list[dict[str, str]]:
         """Top classes in the latest year, for the panel beside the chart."""
         import pandas as pd
+
+        if self.class_view == "simple":
+            return simple_rows(self._page_key(), self._view_records(), self._view_radius(), self.language)
 
         df = pd.DataFrame(self._chart_records())
         if df.empty or "radius_km" not in df.columns:

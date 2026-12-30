@@ -12,12 +12,13 @@ rather than a blank or a raw key.
 
 from __future__ import annotations
 
+from ...translations.result_view import VIEW_EN, VIEW_PT
 from ...translations.share_image import SHARE_EN, SHARE_PT
 from .en import TRANSLATIONS_EN
 from .pt import TRANSLATIONS_PT
 
-TRANSLATIONS_PT = {**TRANSLATIONS_PT, **SHARE_PT}
-TRANSLATIONS_EN = {**TRANSLATIONS_EN, **SHARE_EN}
+TRANSLATIONS_PT = {**TRANSLATIONS_PT, **SHARE_PT, **VIEW_PT}
+TRANSLATIONS_EN = {**TRANSLATIONS_EN, **SHARE_EN, **VIEW_EN}
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": TRANSLATIONS_EN,

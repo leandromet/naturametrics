@@ -22,19 +22,32 @@ from ._geometry import GeometryMixin
 from ._layers import LayersMixin
 from ._point import PointMixin
 from ._search import SearchMixin
+from ._result_view import ResultViewMixin
 from ._share import ShareImageMixin
 from ._ui import UIMixin
 from ._user_points import UserPointsMixin
 
 
 class AppState(AddressMixin, AnalysisMixin, ConglomeradoMixin, ExportMixin, GbifMixin,
-               GeometryMixin, LayersMixin, PointMixin, SearchMixin, ShareImageMixin,
+               GeometryMixin, LayersMixin, PointMixin, SearchMixin, ResultViewMixin, ShareImageMixin,
                UIMixin, UserPointsMixin, rx.State):
     """Root application state."""
 
     def _share_page(self):
         from ..services.share_image import BRAZIL
         return BRAZIL
+
+    def _view_records(self):
+        return self._chart_records()
+
+    def _view_radius(self):
+        return self._chart_radius
+
+    def _view_square(self):
+        return self.buffer_shape == "square"
+
+    def _view_area(self):
+        return self.tr["area_chosen"] if self.multi_mode or self.geometry_active else ""
 
     def _share_map_year(self):
         return self.mapbiomas_year if self.show_mapbiomas else None

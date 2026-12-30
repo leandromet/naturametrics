@@ -11,6 +11,7 @@ from __future__ import annotations
 import reflex as rx
 
 from .place_link import copy_link_button
+from . import result_view as view
 from .tab_style import TAB_CHIP, TAB_LIST
 from .gbif_panel import gbif_buffer_panel
 from ..config.mapbiomas import MAPBIOMAS_YEAR_END
@@ -229,6 +230,7 @@ def _land_use_panel() -> rx.Component:
         ),
 
         # --- body ------------------------------------------------ #
+        view.class_switch(AppState),
         rx.cond(
             AppState.analysis_running | AppState.multi_bbox_loading,
             rx.center(
@@ -797,8 +799,9 @@ def results_drawer() -> rx.Component:
         _resize_button(),
         rx.cond(
             AppState.has_subject | AppState.analysis_running | AppState.multi_active,
-            rx.flex(
-                rx.box(_land_use_panel(), flex="1 1 50%", min_width="0"),
+            rx.fragment(rx.box(view.opening(AppState), padding=view.OPENING_PADDING), rx.flex(
+                rx.vstack(_land_use_panel(), view.then_now(AppState), flex="1 1 50%", min_width="0", spacing="5",
+                          width="100%", align_items="stretch"),
                 rx.box(_forest_age_panel(), flex="1 1 50%", min_width="0",
                        border_left=["none", "none", "none", "1px solid var(--gray-5)"],
                        padding_left=["0", "0", "0", "1rem"]),
@@ -819,7 +822,7 @@ def results_drawer() -> rx.Component:
                 align=rx.breakpoints(initial="stretch", lg="start"), gap="1rem",
                 direction=rx.breakpoints(initial="column", lg="row"),
                 padding=["0.6rem 0.7rem", "0.6rem 0.75rem", "0.75rem 1rem", "0.75rem 1rem"],
-            ),
+            )),
             # Empty state. Without it the area under the map is blank white,
             # which reads as a loading failure rather than "nothing chosen yet".
             rx.center(

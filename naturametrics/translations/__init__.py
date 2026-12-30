@@ -14,10 +14,11 @@ from __future__ import annotations
 
 from .en import TRANSLATIONS_EN
 from .pt import TRANSLATIONS_PT
+from .result_view import VIEW_EN, VIEW_PT
 from .share_image import SHARE_EN, SHARE_PT
 
-TRANSLATIONS_PT = {**TRANSLATIONS_PT, **SHARE_PT}
-TRANSLATIONS_EN = {**TRANSLATIONS_EN, **SHARE_EN}
+TRANSLATIONS_PT = {**TRANSLATIONS_PT, **SHARE_PT, **VIEW_PT}
+TRANSLATIONS_EN = {**TRANSLATIONS_EN, **SHARE_EN, **VIEW_EN}
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "pt": TRANSLATIONS_PT,

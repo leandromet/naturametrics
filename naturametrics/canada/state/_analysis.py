@@ -28,6 +28,7 @@ from ..services.forest import (
     age_summary, buffer_forest_age, change_stats, loss_by_year, point_forest_age,
 )
 from ..services.geo import CoordinateError, point
+from ...services.result_view import simple_figure, summary_rows as simple_rows
 
 logger = logging.getLogger(__name__)
 
@@ -200,6 +201,10 @@ class CanadaAnalysisMixin(rx.State, mixin=True):
     @rx.var(cache=True)
     def history_figure(self) -> go.Figure:
         import pandas as pd
+
+        if self.class_view == "simple":
+            return simple_figure(self._page_key(), self._view_records(), self._view_radius(),
+                                 self.language, self.normalise_chart)
         return aci_history_figure(
             pd.DataFrame(self._history), self.selected_radius,
             lang=self.language, normalise=self.normalise_chart)
@@ -234,6 +239,9 @@ class CanadaAnalysisMixin(rx.State, mixin=True):
     def summary_rows(self) -> list[dict[str, str]]:
         """Top classes in the latest year, for the panel beside the chart."""
         import pandas as pd
+
+        if self.class_view == "simple":
+            return simple_rows(self._page_key(), self._view_records(), self._view_radius(), self.language)
 
         df = pd.DataFrame(self._history)
         if df.empty or "radius_km" not in df.columns:

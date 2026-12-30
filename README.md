@@ -3,32 +3,35 @@
 **Land-use history and landscape analysis for Brazil.**
 
 Click anywhere on a map of Brazil — or pick a National Forest Inventory sampling point —
-and get the full MapBiomas land-cover trajectory (1985–2024) for concentric buffers around
+and get the full MapBiomas land-cover trajectory (1985–2025, Collection 11) for concentric buffers around
 that location, an estimate of how old the surrounding forest and natural vegetation is,
 and satellite context imagery from Google Earth Engine.
 
-![Phase 1](doc/img/phase1.jpg)
+**Live:** <https://naturametrics.umaterra.com.br>, part of the [UmaTerra](https://umaterra.com.br) suite.
 
-Naturametrics is a sibling of [Yvynation](https://github.com/leandromet), not a fork of
+![A point near Santa Teresa (ES): circles of 0.5 to 10 km on the map, land cover by year below](doc/img/app_santa_teresa.jpg)
+
+*A point near Santa Teresa (Espírito Santo). In 2025, 62.7% of the 10 km circle was forest formation (MapBiomas Collection 11). 30 December 2026.*
+
+Naturametrics is a sibling of [Yvynation](https://github.com/leandromet/yvynation), not a fork of
 it: Yvynation monitors *protected and Indigenous territories*, which are known polygons;
 Naturametrics studies *any location*, entered as a coordinate. They share engineering —
 Earth Engine access patterns, tile caching, the Reflex state structure — not a product.
 
 ---
 
-## Status
+## What it does
 
-| Phase | | |
-|---|---|---|
-| 0 | Foundations — map, Earth Engine, layer machinery | ✅ complete |
-| 1 | Click → buffers → MapBiomas history chart | ✅ core loop working |
-| 2 | Year control, interactive legend, chart↔map linkage | 🚧 in progress |
-| 3 | Vegetation age (MapBiomas + Hansen) | planned |
-| 4 | Satellite context (Sentinel-2, Landsat, MODIS, SPOT 2008) | planned |
-| 5 | IFN sampling points | planned |
-| 6 | Export + provenance | planned |
+- **Land-use history** for circles of 0.5, 1, 2, 5 and 10 km around any point, year by year
+- **Vegetation age**, showing the share that cannot be dated because it is older than the record
+- **Landscape metrics**, biomass (ESA CCI) and Hansen forest loss
+- **National Forest Inventory**: 17,479 sampling points to start from
+- **Species records** from GBIF, with the quality of each record
+- **Reference layers**: IBGE biomes and vegetation, IBAMA embargoes, protected areas and Indigenous lands
+- **Exports**: PDF and HTML report, spreadsheets and data files with their sources
+- **Other countries**: separate pages for Canada, the United States and the world
 
-Full plan in [`doc/03-roadmap.md`](doc/03-roadmap.md).
+The phase plan and its history are in [`doc/03-roadmap.md`](doc/03-roadmap.md).
 
 ---
 
@@ -123,10 +126,10 @@ click on map
    ▼
 services/geo.py          validate: in Brazil? lat/lon swapped?
    ▼
-services/buffers.py      1/2/5/10 km discs — drawn locally, instantly
+services/buffers.py      0.5/1/2/5/10 km discs — drawn locally, instantly
    ▼
 services/mapbiomas_history.py
-   │  ONE reduceRegions over 4 buffers × 40 year-bands
+   │  ONE reduceRegions over 5 buffers × 41 year-bands
    ▼
 Plotly stacked columns + summary + provenance
 ```
@@ -135,12 +138,12 @@ Two design choices carry most of the weight:
 
 **One persistent map, never rebuilt.** Layers are diffed in place by
 [`components/map/leaflet_map.js`](naturametrics/components/map/leaflet_map.js), so
-changing the MapBiomas year never moves the viewport. Tile URLs for all 40 years are
+changing the MapBiomas year never moves the viewport. Tile URLs for all 41 years are
 minted concurrently at startup (~1.4 s), which makes the year slider a dictionary lookup.
 
-**Batch what is one query; fan out everything else.** MapBiomas ships 40 years as 40
-bands of one image, so the whole 40 × 4 matrix is a single round-trip (~1.8 s) instead of
-160 sequential ones. Everything independent goes out concurrently on a 64-worker pool.
+**Batch what is one query; fan out everything else.** MapBiomas ships 41 years as 41
+bands of one image, so the whole 41 × 5 matrix is a single round-trip (~1.8 s) instead of
+205 sequential ones. Everything independent goes out concurrently on a 64-worker pool.
 The Partner tier makes Earth Engine compute effectively free here; wall-clock latency is
 the only budget that matters.
 
@@ -170,7 +173,7 @@ Start with [`doc/README.md`](doc/README.md).
 
 | Source | Licence |
 |---|---|
-| **MapBiomas** Collection 10.1 (LULC, Deforestation & Secondary Vegetation, Fire) | CC-BY-SA — *MapBiomas Project* |
+| **MapBiomas** Collection 11 (LULC, Deforestation & Secondary Vegetation) and Fire Collection 5 | CC-BY-SA — *MapBiomas Project* |
 | **Hansen Global Forest Change** | CC-BY 4.0 — Hansen et al. (2013) *Science* 342:850–853 |
 | **IFN** (Inventário Florestal Nacional) | CC-BY — *Serviço Florestal Brasileiro* |
 | **Sentinel-2** | Copernicus / ESA |

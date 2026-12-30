@@ -15,6 +15,7 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import reflex as rx
 
+from .header_fit import ACTION_TEXT
 from ..config.settings import BUFFER_RADII_KM
 from ..state import AppState
 from ..translations import get_translations
@@ -379,7 +380,7 @@ def exportar_dialog() -> rx.Component:
             rx.button(
                 rx.icon("download", size=15),
                 rx.text(AppState.tr["download_button"],
-                       display=["none", "none", "block", "block"]),
+                       display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=AppState.tr["download_button"],
             )

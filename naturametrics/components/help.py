@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from .header_fit import ACTION_TEXT
 from ..config.citation import (
     APP_URL, APP_YEAR, AUTHORS, AUTHORS_EN, BIBTEX, CITATION_TEXT,
     DATA_SOURCES, DATA_SOURCES_EN,
@@ -59,7 +60,7 @@ def como_usar_dialog() -> rx.Component:
                 rx.icon("circle-help", size=15),
                 # Label collapses to an icon on phones — two labelled buttons do
                 # not fit beside the wordmark at 390px and get clipped.
-                rx.text(tr["help_trigger"], display=["none", "none", "block", "block"]),
+                rx.text(tr["help_trigger"], display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=tr["help_trigger"],
             )
@@ -158,7 +159,7 @@ def como_citar_dialog() -> rx.Component:
         rx.dialog.trigger(
             rx.button(
                 rx.icon("quote", size=15),
-                rx.text(tr["cite_trigger"], display=["none", "none", "block", "block"]),
+                rx.text(tr["cite_trigger"], display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=tr["cite_trigger"],
             )
@@ -265,7 +266,7 @@ def ai_disclaimer_dialog() -> rx.Component:
             rx.button(
                 rx.icon("sparkles", size=15),
                 rx.text(tr["ai_trigger"],
-                       display=["none", "none", "block", "block"]),
+                       display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=tr["ai_trigger"],
             )

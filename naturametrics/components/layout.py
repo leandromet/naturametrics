@@ -19,6 +19,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ..state import AppState
+from .header_fit import NAME_DISPLAY, SHRINK, STYLE, SUBTITLE, country_code, language
 from .help import header_actions
 from .place_link import place_script
 from .suite_links import suite_links
@@ -33,8 +34,8 @@ _DESKTOP_ONLY = ["none", "none", "none", "flex"]
 
 def language_switcher() -> rx.Component:
     return rx.segmented_control.root(
-        rx.segmented_control.item("🇧🇷 PT", value="pt"),
-        rx.segmented_control.item("🇨🇦 EN", value="en"),
+        rx.segmented_control.item(language("🇧🇷", "PT"), value="pt"),
+        rx.segmented_control.item(language("🇨🇦", "EN"), value="en"),
         value=AppState.language,
         on_change=AppState.set_language,
         size="1",
@@ -51,8 +52,9 @@ def canada_link() -> rx.Component:
     """
     return rx.link(
         rx.button(
+            country_code("CA"),
             rx.text(AppState.tr["go_to_canada"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=AppState.tr["go_to_canada"],
         ),
@@ -64,8 +66,9 @@ def usa_link() -> rx.Component:
     """Across to the USA page (lower 48), carrying the chosen language."""
     return rx.link(
         rx.button(
+            country_code("US"),
             rx.text(AppState.tr["go_to_usa"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=AppState.tr["go_to_usa"],
         ),
@@ -80,7 +83,7 @@ def world_link() -> rx.Component:
         rx.button(
             rx.icon("globe", size=14),
             rx.text(AppState.tr["go_to_world"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=AppState.tr["go_to_world"],
         ),
@@ -104,7 +107,7 @@ def header() -> rx.Component:
         rx.hstack(
             rx.icon("layers", size=20, color=f"var(--{ACCENT}-11)"),
             rx.heading("Naturametrics", size=rx.breakpoints(initial="3", md="4"),
-                       weight="bold", white_space="nowrap"),
+                       weight="bold", white_space="nowrap", display=NAME_DISPLAY),
             rx.badge("v0.3.1", variant="soft", color_scheme="gray", size="1",
                      display=["none", "flex", "flex", "flex"]),
             spacing="2",
@@ -115,9 +118,9 @@ def header() -> rx.Component:
             AppState.tr["nav_subtitle"],
             size="2",
             color_scheme="gray",
-            display=["none", "none", "none", "block"],
+            display=SUBTITLE, **SHRINK,
         ),
-        rx.box(width="1rem", display=["none", "none", "none", "block"]),
+        rx.box(width="1rem", display=SUBTITLE),
         suite_links("naturametrics", region="brazil", language=AppState.language,
                     accent=ACCENT),
         canada_link(),
@@ -125,6 +128,7 @@ def header() -> rx.Component:
         world_link(),
         language_switcher(),
         header_actions(),
+        style=STYLE,
         width="100%",
         min_width="0",
         padding=["0.5rem 0.6rem", "0.5rem 0.75rem", "0.75rem 1rem", "0.75rem 1rem"],

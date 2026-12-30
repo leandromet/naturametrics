@@ -14,6 +14,7 @@ import reflex as rx
 from ...components.place_link import place_script
 from ...components.suite_links import suite_links
 from ..state import CanadaState as S
+from ...components.header_fit import NAME_DISPLAY, SHRINK, STYLE, SUBTITLE, country_code, language
 from .help import header_actions
 
 ACCENT = "jade"
@@ -25,8 +26,8 @@ _DESKTOP_ONLY = ["none", "none", "none", "flex"]
 
 def language_switcher() -> rx.Component:
     return rx.segmented_control.root(
-        rx.segmented_control.item("🇧🇷 PT", value="pt"),
-        rx.segmented_control.item("🇨🇦 EN", value="en"),
+        rx.segmented_control.item(language("🇧🇷", "PT"), value="pt"),
+        rx.segmented_control.item(language("🇨🇦", "EN"), value="en"),
         value=S.language,
         on_change=S.set_language,
         size="1",
@@ -38,8 +39,9 @@ def brazil_link() -> rx.Component:
     """Back to the Brazil page, carrying the chosen language."""
     return rx.link(
         rx.button(
+            country_code("BR"),
             rx.text(S.tr["go_to_brazil"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=S.tr["go_to_brazil"],
         ),
@@ -51,8 +53,9 @@ def usa_link() -> rx.Component:
     """To the USA page (lower 48), carrying the chosen language."""
     return rx.link(
         rx.button(
+            country_code("US"),
             rx.text(S.tr["go_to_usa"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=S.tr["go_to_usa"],
         ),
@@ -67,7 +70,7 @@ def world_link() -> rx.Component:
         rx.button(
             rx.icon("globe", size=14),
             rx.text(S.tr["go_to_world"],
-                    display=["none", "none", "block", "block"]),
+                    display=["none", "none", "none", "block"]),
             size="1", variant="soft", color_scheme="gray",
             aria_label=S.tr["go_to_world"],
         ),
@@ -78,17 +81,17 @@ def world_link() -> rx.Component:
 def header() -> rx.Component:
     return rx.hstack(
         rx.hstack(
-            rx.icon("layers", size=20, color=f"var(--{ACCENT}-11)"),
+            rx.icon("layers", size=20, color=f"var(--{ACCENT}-11)", display=NAME_DISPLAY),
             rx.heading("Naturametrics", size=rx.breakpoints(initial="3", md="4"),
-                       weight="bold", white_space="nowrap"),
+                       weight="bold", white_space="nowrap", display=NAME_DISPLAY),
             rx.badge(S.tr["nav_title_suffix"], variant="soft",
                      color_scheme="jade", size="1"),
             spacing="2", align="center",
         ),
         rx.spacer(),
         rx.text(S.tr["nav_subtitle"], size="2", color_scheme="gray",
-                display=["none", "none", "none", "block"]),
-        rx.box(width="1rem", display=["none", "none", "none", "block"]),
+                display=SUBTITLE, **SHRINK),
+        rx.box(width="1rem", display=SUBTITLE),
         suite_links("naturametrics", region="canada", language=S.language,
                     accent=ACCENT),
         brazil_link(),
@@ -96,6 +99,7 @@ def header() -> rx.Component:
         world_link(),
         language_switcher(),
         header_actions(),
+        style=STYLE,
         width="100%", min_width="0",
         padding=["0.5rem 0.6rem", "0.5rem 0.75rem", "0.75rem 1rem", "0.75rem 1rem"],
         border_bottom="1px solid var(--gray-5)",

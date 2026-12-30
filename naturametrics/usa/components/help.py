@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.header_fit import ACTION_TEXT
 from ...config.citation import DATA_SOURCES, DATA_SOURCES_EN
 from ...config.settings import BUFFER_RADII_KM
 from ...components.share_image import share_image_section
@@ -47,7 +48,7 @@ def how_to_use_dialog() -> rx.Component:
             rx.button(
                 rx.icon("circle-help", size=15),
                 rx.text(S.tr["help_trigger"],
-                        display=["none", "none", "block", "block"]),
+                        display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=S.tr["help_trigger"],
             )
@@ -129,7 +130,7 @@ def how_to_cite_dialog() -> rx.Component:
             rx.button(
                 rx.icon("quote", size=15),
                 rx.text(S.tr["cite_trigger"],
-                        display=["none", "none", "block", "block"]),
+                        display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=S.tr["cite_trigger"],
             )
@@ -182,7 +183,7 @@ def export_dialog() -> rx.Component:
             rx.button(
                 rx.icon("download", size=15),
                 rx.text(S.tr["download_button"],
-                        display=["none", "none", "block", "block"]),
+                        display=ACTION_TEXT),
                 size="1", variant="soft", color_scheme="gray",
                 aria_label=S.tr["download_button"],
             )

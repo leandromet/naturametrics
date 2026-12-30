@@ -86,7 +86,7 @@ def header() -> rx.Component:
         rx.text(S.tr["nav_subtitle"], size="2", color_scheme="gray",
                 display=["none", "none", "none", "block"]),
         rx.box(width="1rem", display=["none", "none", "none", "block"]),
-        suite_links("naturametrics", region="brazil", language=S.language,
+        suite_links("naturametrics", region="world", language=S.language,
                     accent=ACCENT),
         brazil_link(),
         canada_link(),

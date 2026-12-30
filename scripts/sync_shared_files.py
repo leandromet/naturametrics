@@ -58,6 +58,11 @@ SHARED = {
         "yvynation": "yvynation/config/mapbiomas_legend.py",
         "muda_clima": "app/impact/mapbiomas_legend.py",
     },
+    "place_link": {
+        "naturametrics": "naturametrics/components/place_link.py",
+        "camposcope": "camposcope/components/place_link.py",
+        "yvynation": "yvynation/components/place_link.py",
+    },
     "suite_links": {
         "naturametrics": "naturametrics/components/suite_links.py",
         "camposcope": "camposcope/components/suite_links.py",

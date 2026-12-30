@@ -16,6 +16,9 @@ control in every header that jumps between them.
   ``compact=True`` forces this at every width, for a header that is already
   full (Yvynation's workspace navbar).
 
+Each link also carries the place on screen (``lat``, ``lon``) when the page mounts
+``place_link.place_script()``, which reads the ``data-uma-href`` marks set here.
+
 Each link keeps the **region** (a Brazil page links to the others' Brazil page,
 a Canada page to their ``/canada``; muda-clima has one page for both countries, ``/app/``, and ``?region=ca`` frames Canada) and the **language** (``?lang=``, which every
 platform honours on load; one that does not know the language keeps its own).
@@ -187,6 +190,8 @@ def href(platform: str, region: str, language) -> str:
         return rx.match(language, ("pt", f"{root}/"), ("es", f"{root}/es/"),
                         ("fr", f"{root}/fr/"), f"{root}/en/")
     if platform == "clima":             # one page for all countries; ?region=ca / us frames one
+        if region == "world":
+            return f"{base_url(platform)}/app/mundo/?lang={language}"
         return (f"{base_url(platform)}/app/?lang={language}"
                 + ("&region=ca" if region == "canada" else "&region=us" if region == "usa" else ""))
     path = "/canada" if region == "canada" else "/usa" if region == "usa" and platform != "camposcope" else "/"
@@ -224,6 +229,7 @@ def _chip(platform: str, *, current: str, region: str, language,
             rx.box(inner, color="var(--gray-11)",
                    _hover={"background": "var(--gray-4)", "color": "var(--gray-12)"}),
             href=href(platform, region, language), underline="none",
+            custom_attrs={"data-uma-href": href(platform, region, language)},
             aria_label=_tip(platform, language, here),
         )
     return rx.tooltip(body, content=_tip(platform, language, here),
@@ -249,6 +255,7 @@ def _menu_item(platform: str, *, current: str, region: str, language) -> rx.Comp
     return rx.menu.item(
         text, disabled=here,
         on_click=rx.redirect(href(platform, region, language)),
+        custom_attrs={"data-uma-href": href(platform, region, language)},
         style={"height": "auto", "padding": "8px 10px", "cursor": "pointer"},
     )
 
@@ -257,7 +264,7 @@ def suite_links(current: str, *, region: str, language, accent: str = "green",
                 compact: bool = False) -> rx.Component:
     """The platform switcher. ``current`` is this app (``"camposcope"``,
     ``"naturametrics"``, ``"yvynation"`` or ``"clima"``); ``region`` is ``"brazil"``,
-    ``"canada"`` or ``"usa"`` — the page the reader is on, which the links preserve;
+    ``"canada"``, ``"usa"`` or ``"world"`` (only muda-clima has one; the others open their home page) — the page the reader is on, which the links preserve;
     ``language`` is the page's language (string or Var)."""
     menu = rx.menu.root(
         # The button is the trigger's *direct* child: wrapping it in a tooltip

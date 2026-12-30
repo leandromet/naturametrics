@@ -1,6 +1,7 @@
 """Words of the opening of a result and of its "then and now" chart, for the four pages."""
 
 VIEW_PT = {
+    "stories_title": "Histórias perto deste lugar",
     "play_years": "Passar os anos",
     "play_stop": "Parar",
     "play_step_note": "Seu aparelho pede menos movimento: cada toque avança um ano.",
@@ -18,6 +19,7 @@ VIEW_PT = {
 }
 
 VIEW_EN = {
+    "stories_title": "Stories near this place",
     "play_years": "Play the years",
     "play_stop": "Stop",
     "play_step_note": "Your device asks for less motion: each press moves one year.",

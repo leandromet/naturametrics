@@ -23,6 +23,7 @@ import reflex as rx
 from ...state._address import AddressMixin
 from ...state._place_data import PlaceDataMixin
 from ...state._play import PlayYearsMixin
+from ...state._stories import StoriesMixin
 from ...state._result_view import ResultViewMixin
 from ...state._share import ShareImageMixin
 from ._analysis import WorldAnalysisMixin
@@ -35,7 +36,8 @@ from ._search import WorldSearchMixin
 from ._ui import WorldUIMixin
 
 
-class WorldState(AddressMixin, PlaceDataMixin, PlayYearsMixin, ResultViewMixin, ShareImageMixin, WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
+class WorldState(AddressMixin, PlaceDataMixin, PlayYearsMixin, ResultViewMixin, ShareImageMixin, StoriesMixin,
+               WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
                   WorldLayersMixin, WorldPointMixin, WorldSearchMixin,
                   WorldUIMixin, rx.State):
     """Root state for the ``/usa`` route."""

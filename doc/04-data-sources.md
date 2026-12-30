@@ -515,6 +515,12 @@ ever needed; nothing in the current design forecloses it.
 **People in Canada**: `POPULATION_HIDDEN_ON` in `config/place_data.py` leaves the number of people out on the Canada
 page and for a point in Canada opened on another page; built area stays. Empty the set to show it.
 
+## 7c. Stories near this place
+
+`services/stories.py` reads the public list of the portal's "near you" page (`/historias/perto-de-voce/historias.json`,
+`/en/stories/near-you/stories.json`), whole, every 6 hours; the reader's place is never sent. Up to two links within
+100 km. In Canada a title that names an Indigenous area is left out. If the portal renames the lists, no link is shown.
+
 ## 8. Storage footprint and git policy
 
 | Artefact | Where | In git? |

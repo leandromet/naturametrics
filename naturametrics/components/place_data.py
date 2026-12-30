@@ -5,6 +5,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ..config.place_data import THEMES
+from .stories import near_stories
 from .result_view import _CELL, _CONFIG, _NUM
 
 _ICONS = {"city": "building-2", "heat": "thermometer-sun", "water": "waves", "lights": "lightbulb", "drivers": "axe"}
@@ -60,7 +61,7 @@ def _theme(S, theme: str) -> rx.Component:
 
 def place_section(S, show) -> rx.Component:
     """``show``: whether one point with a result is on screen."""
-    return rx.cond(show, rx.vstack(
+    return rx.cond(show, rx.fragment(rx.vstack(
         rx.heading(S.tr["place_title"], size="3", as_="h2"),
         rx.text(S.tr["place_hint"], size="1", color_scheme="gray"),
         rx.box(*[_theme(S, t) for t in THEMES], display="grid", width="100%", gap="0.75rem", align_items="start",
@@ -68,4 +69,4 @@ def place_section(S, show) -> rx.Component:
                                       "repeat(2, minmax(0, 1fr))"]),
         spacing="2", width="100%", align_items="stretch", id="nm-place",
         padding=["0.6rem 0.7rem", "0.6rem 0.75rem", "0.75rem 1rem", "0.75rem 1rem"],
-        border_top="1px solid var(--gray-5)"), rx.fragment())
+        border_top="1px solid var(--gray-5)"), near_stories(S)), rx.fragment())

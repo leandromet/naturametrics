@@ -33,13 +33,13 @@ import pandas as pd
 from .. import report_kit as rk
 from ..components.place_link import PARAMS, _text as link_value
 from ..config import mapbiomas as mb
+from ..config.citation import APP_URL as SITE
 from ..report_kit import maps as kmaps
 from ..report_kit import share
 from ..report_kit.text import fmt_date, fmt_num, fmt_pct
 
 logger = logging.getLogger(__name__)
 
-SITE = "https://naturametrics.umaterra.com.br"
 BRAND = "UmaTerra · Naturametrics"
 ACCENT = "#1f6b3a"
 
@@ -454,7 +454,7 @@ def share_png(page: Page, req: ShareRequest, shape: str) -> bytes:
         area = _area(req)
         # the credit takes room, and which image is behind depends on the size: ask with either
         credit = TEXT[L]["backdrop_s2"].format(y="2000–2000")
-        view = share.view_for([area], *share.map_box(card, shape, credit))
+        view = share.view_for([area], *share.map_box(card, shape, credit), label=card.map_label, lang=L)
         credit = _credit(view, _backdrop_year(year), L)
         backdrop, layer = _fetch(page, req, area, view, year, groups)
         card.map = _composition(req, area, view, backdrop, layer, [], credit)

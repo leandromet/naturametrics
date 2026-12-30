@@ -277,3 +277,11 @@ def test_a_request_takes_the_result_on_screen():
     assert (req.lang, req.map_year, req.square, req.name) == ("en", 2020, False, "")
     state.show_aci = False
     assert state._share_request().map_year is None
+
+
+def test_every_export_gives_the_public_address():
+    from naturametrics.config import citation
+    from naturametrics.services import report
+    assert citation.APP_URL == si.SITE == "https://naturametrics.umaterra.com.br"
+    assert "run.app" not in citation.CITATION_TEXT + citation.BIBTEX
+    assert report._meta(report.ReportData(), "pt", None).app_url == si.SITE

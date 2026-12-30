@@ -18,7 +18,8 @@ purpose; only the two "How to cite" dialogs are unified.
 
 from __future__ import annotations
 
-APP_URL = "https://naturametrics-652582010777.us-west1.run.app"
+#: The public address. The share image, the report, the spreadsheets and the citation all read it here.
+APP_URL = "https://naturametrics.umaterra.com.br"
 APP_YEAR = "2026"
 
 AUTHORS = [

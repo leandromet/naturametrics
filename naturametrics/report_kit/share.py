@@ -231,10 +231,54 @@ def _qr_image(link: str, cell: int):
 # Maps
 # --------------------------------------------------------------------------- #
 
-def view_for(geojsons: Sequence[Any], w: int, h: int, margin: float = 0.07) -> maps.MapView:
-    """A ``MapView`` framing ``geojsons`` whose raster is exactly ``w`` x ``h`` pixels."""
-    view = maps.MapView.from_geojson(geojsons, "full", aspect=h / w, margin=margin)
-    return dataclasses.replace(view, px_w=int(w), px_h=int(h))
+#: How far a map may be zoomed out so that its outline clears the plates in the corners.
+_MAX_MARGIN = 0.61
+
+
+def view_for(geojsons: Sequence[Any], w: int, h: int, margin: float = 0.07, label: Optional[str] = None,
+             lang: str = "pt", font_px: int = MIN_TEXT_PX) -> maps.MapView:
+    """A ``MapView`` framing ``geojsons`` whose raster is exactly ``w`` x ``h`` pixels.
+
+    With ``label`` (the text of the plate at the top left, "" for none) the view opens a little more
+    until no outline passes under the label, the scale bar or the north mark."""
+    def at(m: float) -> maps.MapView:
+        view = maps.MapView.from_geojson(geojsons, "full", aspect=h / w, margin=m)
+        return dataclasses.replace(view, px_w=int(w), px_h=int(h))
+
+    view = at(margin)
+    while label is not None and margin < _MAX_MARGIN and _under_plates(view, geojsons, w, h, label, lang, font_px):
+        margin += 0.03
+        view = at(margin)
+    return view
+
+
+def _under_plates(view, geojsons, w: int, h: int, label: str, lang: str, font_px: int) -> bool:
+    gap = 0.25 * font_px
+    plates = [p for p in _plates(view, w, h, font_px, label, lang) if p]
+    for geo in geojsons:
+        for _, parts in maps.iter_rings(geo):
+            for part in parts:
+                for x, y in _points(view, part, w, h, 1):
+                    if any(a - gap < x < c + gap and b - gap < y < d + gap for a, b, c, d in plates):
+                        return True
+    return False
+
+
+def _scale(view, w: int, lang: str) -> Tuple[float, str]:
+    frac, label = maps.scale_bar(view, 0.24)
+    return frac * w, label if lang == "en" else label.replace(".", ",")
+
+
+def _plates(view, w: int, h: int, font_px: int, label: str, lang: str):
+    """Boxes of the label (or ``None``), the scale bar and the north mark."""
+    font, pad = _font(font_px), int(font_px * 0.5)
+    label = clean(label)
+    top = (pad, pad, pad + _width(label, font) + 2 * pad, pad + font_px * _LEAD + pad) if label else None
+    bar, text = _scale(view, w, lang)
+    box_h = font_px * _LEAD + 0.55 * font_px + pad
+    scale = (pad, h - pad - box_h, pad + max(bar, _width(text, font)) + 2 * pad, h - pad)
+    north = (w - pad - font_px * 1.7, pad, w - pad, pad + font_px * 2.6)
+    return top, scale, north
 
 
 def _points(view, part, w: int, h: int, k: float) -> List[Tuple[float, float]]:
@@ -316,18 +360,15 @@ def draw_map(comp: MapComposition, w: int, h: int, font_px: int = MIN_TEXT_PX,
     pad = int(font_px * 0.5)
     edge = pad
     label = clean(label)
+    label_box, scale_box, north_box = _plates(view, w, h, font_px, label, lang)
     if label:                               # top left
-        _panel(img, (edge, edge, edge + _width(label, font) + 2 * pad, edge + font_px * _LEAD + pad))
+        _panel(img, label_box)
         d.text((edge + pad, edge + (font_px * _LEAD + pad) / 2), label, font=font, fill="#111111", anchor="lm")
     # scale bar, bottom left
-    frac, label = maps.scale_bar(view, 0.24)
-    if lang != "en":
-        label = label.replace(".", ",")
-    bar = frac * w
-    box_h = font_px * _LEAD + 0.55 * font_px + pad
-    box_w = max(bar, _width(label, font)) + 2 * pad
-    x0, y0 = edge, h - edge - box_h
-    _panel(img, (x0, y0, x0 + box_w, y0 + box_h))
+    bar, label = _scale(view, w, lang)
+    x0, y0, x1, y1 = scale_box
+    box_w, box_h = x1 - x0, y1 - y0
+    _panel(img, scale_box)
     d.text((x0 + pad, y0 + pad / 2 + font_px * _LEAD / 2), label, font=font, fill="#111111", anchor="lm")
     by = y0 + box_h - pad - 0.2 * font_px
     thick = max(3, int(font_px * 0.16))
@@ -336,10 +377,8 @@ def draw_map(comp: MapComposition, w: int, h: int, font_px: int = MIN_TEXT_PX,
     for x in (x0 + pad, x0 + pad + bar):
         d.line((x, by - tick, x, by + tick), fill="#111111", width=thick)
     # north, top right
-    nw, nh = font_px * 1.7, font_px * 2.6
-    nx, ny = w - edge - nw, edge
-    _panel(img, (nx, ny, nx + nw, ny + nh))
-    cx, top = nx + nw / 2, ny + 0.3 * font_px
+    _panel(img, north_box)
+    cx, top = (north_box[0] + north_box[2]) / 2, north_box[1] + 0.3 * font_px
     s = font_px
     d.polygon([(cx, top), (cx - 0.42 * s, top + 1.0 * s), (cx, top + 0.76 * s),
                (cx + 0.42 * s, top + 1.0 * s)], fill="#111111")

@@ -167,3 +167,24 @@ def test_the_map_image_is_1600_wide_and_grows_with_its_legend():
 def test_the_view_has_exactly_the_pixels_asked():
     view = share.view_for([AREA], 992, 517)
     assert (view.px_w, view.px_h) == (992, 517) and view.aspect == pytest.approx(517 / 992)
+
+
+def _circle(lat, lon, km, n=96):
+    import math
+    k = km / 111.32
+    return {"type": "Polygon", "coordinates": [[
+        [lon + k * math.cos(2 * math.pi * i / n) / math.cos(math.radians(lat)), lat + k * math.sin(2 * math.pi * i / n)]
+        for i in range(n + 1)]]}
+
+
+@pytest.mark.parametrize("km", [0.5, 1.0, 2.0, 5.0, 10.0])
+@pytest.mark.parametrize("lat", [-3.1, 49.88, 68.0])
+@pytest.mark.parametrize("title", ["Manaus, Amazonas", LONG])
+@pytest.mark.parametrize("shape", ["phone", "link"])
+def test_no_plate_covers_the_outline_of_the_circle(shape, title, lat, km):
+    card = _card(title=title, map_label="Mapa de 2025")
+    w, h = share.map_box(card, shape, "Fundo: contém dados Copernicus Sentinel modificados (2024–2026).")
+    area = _circle(lat, -60.0, km)
+    view = share.view_for([area], w, h, label=card.map_label, lang="pt")
+    assert (view.px_w, view.px_h) == (w, h)
+    assert not share._under_plates(view, [area], w, h, card.map_label, "pt", share.MIN_TEXT_PX)

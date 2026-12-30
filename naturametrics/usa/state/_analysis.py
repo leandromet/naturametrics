@@ -213,7 +213,7 @@ class USAnalysisMixin(rx.State, mixin=True):
         except ValueError:
             return
         if self.has_point:
-            return type(self).run_change_only(self.study_lat, self.study_lon)
+            return [self._address_event(), type(self).run_change_only(self.study_lat, self.study_lon)]
 
     def toggle_normalise(self, checked: bool):
         self.normalise_chart = checked

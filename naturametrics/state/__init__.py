@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ._address import AddressMixin
 from ._analysis import AnalysisMixin
 from ._conglomerado import ConglomeradoMixin
 from ._export import ExportMixin
@@ -25,7 +26,7 @@ from ._ui import UIMixin
 from ._user_points import UserPointsMixin
 
 
-class AppState(AnalysisMixin, ConglomeradoMixin, ExportMixin, GbifMixin,
+class AppState(AddressMixin, AnalysisMixin, ConglomeradoMixin, ExportMixin, GbifMixin,
                GeometryMixin, LayersMixin, PointMixin, SearchMixin, UIMixin,
                UserPointsMixin, rx.State):
     """Root application state."""

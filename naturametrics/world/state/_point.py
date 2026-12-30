@@ -42,7 +42,7 @@ class WorldPointMixin(rx.State, mixin=True):
             self.point_error = str(exc)
             self.point_label = ""
             logger.info("Rejected world click at (%s, %s): %s", lat, lon, exc)
-            return
+            return self._address_event()
 
         self.study_lat = p.lat
         self.study_lon = p.lon
@@ -60,7 +60,9 @@ class WorldPointMixin(rx.State, mixin=True):
         self._set_preview(p.lat, p.lon)
         # Same click-zoom as the Brazil page — the helper looks both maps up
         # by id, so there is nothing US-specific to duplicate here.
-        return [type(self).warm_point_group(p.lat, p.lon),
+        # the address first: the link is right before the analysis starts
+        return [self._address_event(),
+                type(self).warm_point_group(p.lat, p.lon),
                 type(self).run_analysis(p.lat, p.lon),
                 type(self).run_landscape_biomass(p.lat, p.lon),
                 type(self).run_extras(p.lat, p.lon),
@@ -74,3 +76,4 @@ class WorldPointMixin(rx.State, mixin=True):
         self.buffer_overlays = {}
         self.has_result = False
         self._clear_preview()
+        return self._address_event()

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from .place_link import copy_link_button
 from .tab_style import TAB_CHIP, TAB_LIST
 from .gbif_panel import gbif_buffer_panel
 from ..config.mapbiomas import MAPBIOMAS_YEAR_END
@@ -177,7 +178,13 @@ def _land_use_panel() -> rx.Component:
                     ),
                     rx.fragment(),
                 ),
-                spacing="2", align="center",
+                # One point only: a selection of plots or a drawn region has no link.
+                rx.cond(
+                    AppState.has_point & AppState.has_result & ~AppState.multi_mode,
+                    copy_link_button(AppState.language, variant="ghost", color_scheme="jade"),
+                    rx.fragment(),
+                ),
+                spacing="3", align="center", wrap="wrap",
                 # Full-width line on phone, shares the row from tablet up.
                 flex=["1 1 100%", "1 1 100%", "1 1 auto", "1 1 auto"],
                 min_width="0",
@@ -835,6 +842,9 @@ def results_drawer() -> rx.Component:
         border_top="1px solid var(--gray-5)",
         background="var(--color-panel-solid)",
         position="relative",
+        # the "Built with Reflex" badge sits over the bottom-right corner: the end of the results
+        # scrolls clear of it
+        padding_bottom="3.25rem",
         # Only the desktop drawer is height-capped and independently
         # scrollable; below that it is just the bottom of the page's single
         # scroll column. The desktop cap is driven by state (_resize_button

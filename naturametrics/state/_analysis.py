@@ -386,7 +386,8 @@ class AnalysisMixin(rx.State, mixin=True):
             num = float(str(raw).split(" km")[0].strip())
             self.selected_radius = num / 2.0 if self.buffer_shape == "square" else num
         except (TypeError, ValueError):
-            pass
+            return
+        return self._address_event()
 
     def toggle_normalise(self, checked: bool):
         self.normalise_chart = checked

@@ -98,8 +98,9 @@ class UserPointsMixin(rx.State, mixin=True):
         self.draw_mode = False
         self.user_points_active = True
         self.user_points_dialog_open = False
-        self.clear_study_point()
+        address = self.clear_study_point()
         self._refresh_layers()
+        return address
 
     def reset_user_points(self):
         """Remove the current coordinates and clear whatever they produced."""
@@ -108,8 +109,9 @@ class UserPointsMixin(rx.State, mixin=True):
         self.user_points_text = ""
         self.user_points_active = False
         self._user_points_version += 1
-        self.clear_study_point()
+        address = self.clear_study_point()
         self._refresh_layers()
+        return address
 
     # ---------------------------------------------------------------------- #
     # Derived

@@ -55,7 +55,8 @@ class UIMixin(rx.State, mixin=True):
         raw = lang[0] if isinstance(lang, (list, tuple)) and lang else lang
         if raw in st.SUPPORTED_LANGUAGES:
             self.language = raw
-            return rx.call_script(store_script(raw))
+            self._lang_settled = True
+            return [rx.call_script(store_script(raw)), self._address_event()]
 
     def detect_language(self):
         """On load: the language this page opens in (see components/lang_pref.py)."""
@@ -64,6 +65,9 @@ class UIMixin(rx.State, mixin=True):
     def apply_detected_language(self, lang: str):
         if lang in st.SUPPORTED_LANGUAGES:
             self.language = lang
+        self._lang_settled = True
+        if self.has_point:
+            return self._address_event()
 
     def adopt_lang_param(self):
         """Honour ``?lang=`` on page load.
@@ -115,7 +119,7 @@ class UIMixin(rx.State, mixin=True):
 
     @rx.var
     def show_quickstart(self) -> bool:
-        return self.quickstart_seen != "1"
+        return self.quickstart_seen != "1" and not self.opened_by_link
 
     def dismiss_quickstart(self):
         self.quickstart_seen = "1"
@@ -127,6 +131,7 @@ class UIMixin(rx.State, mixin=True):
 
     def reset_quickstart(self):
         self.quickstart_seen = ""
+        self.opened_by_link = False
         self.como_usar_open = False
 
     def set_como_citar_open(self, value: bool):

@@ -72,6 +72,7 @@ class GeometryMixin(rx.State, mixin=True):
         if checked and self.user_points_active:
             self.user_points_active = False
             self._refresh_layers()
+        return self._address_event()
 
     def _clear_other_subjects(self) -> None:
         """Only one subject drives the map/results at a time — same rule
@@ -114,7 +115,8 @@ class GeometryMixin(rx.State, mixin=True):
         # shapely/ee objects, only plain JSON-safe values).
         from shapely.geometry import mapping
 
-        return type(self).run_geometry_analysis(mapping(geom), label)
+        # the region cannot be put in a link: the previous point leaves the address
+        return [self._address_event(), type(self).run_geometry_analysis(mapping(geom), label)]
 
     def on_geometry_drawn(self, geojson: dict | None):
         """Wired to the map's ``on_geometry_drawn`` — fired with a GeoJSON
@@ -133,8 +135,7 @@ class GeometryMixin(rx.State, mixin=True):
         stay armed for exactly the gesture that produces it.
         """
         if not geojson:
-            self.clear_geometry()
-            return
+            return self.clear_geometry()
         try:
             geom = polygon_from_geojson(geojson)
         except GeometryError as exc:
@@ -177,6 +178,7 @@ class GeometryMixin(rx.State, mixin=True):
         self.buffer_overlays = {}
         self._clear_identity()
         self._clear_preview()
+        return self._address_event()
 
     @rx.event(background=True)
     async def run_geometry_analysis(self, geojson: dict, label: str):

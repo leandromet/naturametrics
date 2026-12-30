@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...state._address import AddressMixin
 from ._analysis import WorldAnalysisMixin
 from ._export import WorldExportMixin
 from ._gbif import WorldGbifMixin
@@ -30,7 +31,7 @@ from ._search import WorldSearchMixin
 from ._ui import WorldUIMixin
 
 
-class WorldState(WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
+class WorldState(AddressMixin, WorldAnalysisMixin, WorldClimateMixin, WorldExportMixin, WorldGbifMixin,
                   WorldLayersMixin, WorldPointMixin, WorldSearchMixin,
                   WorldUIMixin, rx.State):
     """Root state for the ``/usa`` route."""

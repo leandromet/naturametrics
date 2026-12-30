@@ -20,6 +20,7 @@ import reflex as rx
 
 from ..state import AppState
 from .help import header_actions
+from .place_link import place_script
 from .suite_links import suite_links
 
 ACCENT = "jade"  # distinct from Yvynation's palette — see doc/07-ui-ux.md §8
@@ -179,6 +180,7 @@ def shell(sidebar: rx.Component, main: rx.Component) -> rx.Component:
     return rx.vstack(
         header(),
         workspace(sidebar, main),
+        place_script(),
         width="100vw",
         # dvh, not vh: on mobile browsers vh includes the collapsing URL bar, so
         # 100vh leaves the bottom of the page permanently under the chrome.

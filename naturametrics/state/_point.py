@@ -92,7 +92,7 @@ class PointMixin(rx.State, mixin=True):
             self.point_error = str(exc)
             self.point_label = ""
             logger.info("Rejected click at (%s, %s): %s", lat, lon, exc)
-            return
+            return self._address_event()
 
         self.study_lat = p.lat
         self.study_lon = p.lon
@@ -115,7 +115,9 @@ class PointMixin(rx.State, mixin=True):
         # only the first time this session (see pages/index.py::
         # _SHEET_SCRIPT's window.__nmSheetNudgeOpen for why it's a separate
         # function from __nmSheetSnapTo, not that one called directly).
-        return [type(self).run_analysis(p.lat, p.lon),
+        # the address first: the link is right before the analysis starts
+        return [self._address_event(),
+                type(self).run_analysis(p.lat, p.lon),
                rx.call_script(
                    "window.__nmSheetNudgeOpen && window.__nmSheetNudgeOpen()"),
                _zoom_to_click(p.lat, p.lon)]
@@ -128,6 +130,7 @@ class PointMixin(rx.State, mixin=True):
         self.has_result = False
         self._clear_identity()
         self._clear_preview()
+        return self._address_event()
 
     def toggle_buffer_shape(self, checked: bool):
         self.buffer_shape = "square" if checked else "circle"

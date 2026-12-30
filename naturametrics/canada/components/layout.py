@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.place_link import place_script
 from ...components.suite_links import suite_links
 from ..state import CanadaState as S
 from .help import header_actions
@@ -126,6 +127,7 @@ def shell(sidebar: rx.Component, main: rx.Component) -> rx.Component:
     return rx.vstack(
         header(),
         workspace(sidebar, main),
+        place_script(),
         width="100vw",
         height=["100dvh", "100dvh", "100dvh", "100vh"],
         spacing="0", align_items="stretch", overflow="hidden",

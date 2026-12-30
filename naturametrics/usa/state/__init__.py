@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...state._address import AddressMixin
 from ._analysis import USAnalysisMixin
 from ._export import USExportMixin
 from ._gbif import USGbifMixin
@@ -29,7 +30,7 @@ from ._search import USSearchMixin
 from ._ui import USUIMixin
 
 
-class USState(USAnalysisMixin, USExportMixin, USGbifMixin,
+class USState(AddressMixin, USAnalysisMixin, USExportMixin, USGbifMixin,
                   USLayersMixin, USPointMixin, USSearchMixin,
                   USUIMixin, rx.State):
     """Root state for the ``/usa`` route."""

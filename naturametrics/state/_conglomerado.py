@@ -47,6 +47,7 @@ from ..services.biomass import (
 from ..services.ibge_vegetation import (
     aggregate_veg_comparison, full_area_mapbiomas_comparison, mapbiomas_comparison,
 )
+from ._address import as_list, frame_event
 from ._proxy import plain
 
 logger = logging.getLogger(__name__)
@@ -331,10 +332,11 @@ class ConglomeradoMixin(rx.State, mixin=True):
         self.point_bioma = str(props.get("bioma", ""))
         self.hover_visible = False
         logger.info("Study point set from conglomerado %s", self.point_conglomerado)
-        return event
+        # the click path's own address event, first in its list, is replaced by one with the plot's name
+        return [self._address_event(), *as_list(event)[1:]]
 
     def adopt_url_params(self):
-        """``on_load`` of the Brazil page: ``?lang=``, then a study point.
+        """``on_load`` of the Brazil page: ``?lang=``, ``?r=``, then a study point.
 
         ``?ifn=<conglomerado>`` (e.g. ``MT_105``) selects that conglomerado
         with its own published coordinates, exactly as clicking it would;
@@ -343,37 +345,30 @@ class ConglomeradoMixin(rx.State, mixin=True):
         result can be shared the same way. Bad or absent values leave the page
         as it would load without them.
         """
-        self.adopt_lang_param()
-        params = self.router.page.params or {}
-        name = str(params.get("ifn") or "").strip().upper()
-        events = None
-        if name:
-            rows = ifn_service.points_named([name])
-            if rows:
-                lat, lon = float(rows[0]["lat"]), float(rows[0]["lon"])
-                events = self.select_conglomerado(rows[0])
-        if events is None:
-            try:
-                lat, lon = float(params["lat"]), float(params["lon"])
-            except (KeyError, TypeError, ValueError):
-                return None
-            events = self.set_study_point(lat, lon)
+        self._begin_load()
+        name = str((self.router.page.params or {}).get("ifn") or "").strip().upper()
+        rows = ifn_service.points_named([name]) if name else []
+        place = self._place_in_link()
+        if rows:
+            place = (float(rows[0]["lat"]), float(rows[0]["lon"]))
+        if place is None:
+            # a point kept from before this load is still on screen: the address says so
+            return self._address_event()
+        # The link names one place. A mode kept from before this load, in which a click means
+        # something else, would refuse it or read it as a click on another list.
+        if self.multi_mode:
+            self.toggle_multi_mode(False)
+        if rows and self.user_points_active:
+            self.user_points_active = False
+            self._refresh_layers()
+        events = self.select_conglomerado(rows[0]) if rows else self.set_study_point(*place)
+        self.opened_by_link = self.has_point
         if not self.has_point:
             return events
-        # The click path's own fly-to (state/_point.py::_zoom_to_click) is a
-        # no-op here: on a fresh load it runs before the Leaflet instance
-        # exists. Setting map_center instead loses a race in leaflet_map.js —
-        # construction frames Brazil by bounds but seeds its last-view guard
-        # with the already-updated centre, so the view is never applied. This
-        # waits for the instance and frames it once.
-        frame = rx.call_script(
-            "(function () { var n = 0; var t = setInterval(function () {"
-            "  var el = document.getElementById('nm-map'); var map = el && el._nmMap;"
-            f"  if (map) {{ clearInterval(t); map.setView([{lat}, {lon}], 12); }}"
-            "  else if (++n > 100) clearInterval(t);"
-            "}, 100); })()"
-        )
-        return [*(events if isinstance(events, list) else [events]), frame]
+        # Setting map_center instead of this loses a race in leaflet_map.js — construction frames
+        # Brazil by bounds but seeds its last-view guard with the already-updated centre, so the
+        # view is never applied.
+        return [*as_list(events), frame_event("nm-map", *place, 12)]
 
     # ---------------------------------------------------------------------- #
     # A pasted coordinate list, standing in for the IFN layer above
@@ -515,6 +510,7 @@ class ConglomeradoMixin(rx.State, mixin=True):
             # result that may no longer match whatever gets selected next.
             self.multi_view_mode = "sum"
             self._restore_single_view()
+        return self._address_event()
 
     def clear_multi_selection(self):
         self._multi_frames = {}

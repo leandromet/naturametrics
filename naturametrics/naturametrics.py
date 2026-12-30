@@ -193,7 +193,7 @@ app.add_page(
         "canada",
         "en_CA",
     ),
-    on_load=[CanadaState.adopt_lang_param, CanadaState.detect_language],
+    on_load=[CanadaState.adopt_url_params, CanadaState.detect_language],
 )
 
 # The USA page (lower 48) is a sibling of the Canada page, forked from it: its own state
@@ -213,7 +213,7 @@ app.add_page(
         "usa",
         "en_US",
     ),
-    on_load=[USState.adopt_lang_param, USState.detect_language],
+    on_load=[USState.adopt_url_params, USState.detect_language],
 )
 
 # The world page (/mundo): the same data as muda-clima's world view — Global land cover in four

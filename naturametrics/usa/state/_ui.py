@@ -64,7 +64,8 @@ class USUIMixin(rx.State, mixin=True):
         raw = lang[0] if isinstance(lang, (list, tuple)) and lang else lang
         if raw in SUPPORTED_LANGUAGES:
             self.language = raw
-            return rx.call_script(store_script(raw))
+            self._lang_settled = True
+            return [rx.call_script(store_script(raw)), self._address_event()]
 
     def detect_language(self):
         """On load: the language this page opens in (see components/lang_pref.py)."""
@@ -73,6 +74,9 @@ class USUIMixin(rx.State, mixin=True):
     def apply_detected_language(self, lang: str):
         if lang in SUPPORTED_LANGUAGES:
             self.language = lang
+        self._lang_settled = True
+        if self.has_point:
+            return self._address_event()
 
     def adopt_lang_param(self):
         """Honour ``?lang=`` on page load — the receiving end of the header link.
@@ -83,6 +87,11 @@ class USUIMixin(rx.State, mixin=True):
         requested = (self.router.page.params or {}).get("lang")
         if requested in SUPPORTED_LANGUAGES:
             self.language = requested
+
+    def adopt_url_params(self):
+        """``on_load``: ``?lang=``, ``?r=``, then ``?lat=&lon=`` as a map click, so the address of a
+        result opens it again. Absent or bad values leave the page as it loads without them."""
+        return self._open_link("nm-usa-map", 10)
 
     def toggle_sidebar(self):
         self.sidebar_open = not self.sidebar_open
@@ -110,7 +119,7 @@ class USUIMixin(rx.State, mixin=True):
 
     @rx.var
     def show_quickstart(self) -> bool:
-        return self.quickstart_seen != "1"
+        return self.quickstart_seen != "1" and not self.opened_by_link
 
     def dismiss_quickstart(self):
         self.quickstart_seen = "1"
@@ -121,6 +130,7 @@ class USUIMixin(rx.State, mixin=True):
 
     def reset_quickstart(self):
         self.quickstart_seen = ""
+        self.opened_by_link = False
         self.help_open = False
 
     def set_cite_open(self, value: bool):

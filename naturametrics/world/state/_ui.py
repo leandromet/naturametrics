@@ -64,7 +64,8 @@ class WorldUIMixin(rx.State, mixin=True):
         raw = lang[0] if isinstance(lang, (list, tuple)) and lang else lang
         if raw in SUPPORTED_LANGUAGES:
             self.language = raw
-            return rx.call_script(store_script(raw))
+            self._lang_settled = True
+            return [rx.call_script(store_script(raw)), self._address_event()]
 
     def detect_language(self):
         """On load: the language this page opens in (see components/lang_pref.py)."""
@@ -73,6 +74,9 @@ class WorldUIMixin(rx.State, mixin=True):
     def apply_detected_language(self, lang: str):
         if lang in SUPPORTED_LANGUAGES:
             self.language = lang
+        self._lang_settled = True
+        if self.has_point:
+            return self._address_event()
 
     def adopt_lang_param(self):
         """Honour ``?lang=`` on page load — the receiving end of the header link.
@@ -85,25 +89,9 @@ class WorldUIMixin(rx.State, mixin=True):
             self.language = requested
 
     def adopt_url_params(self):
-        """``on_load``: ``?lang=``, then ``?lat=&lon=`` as a map click (the other pages send an out-of-country
-        click here, so a point on any country opens its analysis)."""
-        self.adopt_lang_param()
-        params = self.router.page.params or {}
-        try:
-            lat, lon = float(params["lat"]), float(params["lon"])
-        except (KeyError, TypeError, ValueError):
-            return None
-        events = self.set_study_point(lat, lon)
-        if not self.has_point:
-            return events
-        frame = rx.call_script(
-            "(function () { var n = 0; var t = setInterval(function () {"
-            "  var el = document.getElementById('nm-world-map'); var map = el && el._nmMap;"
-            f"  if (map) {{ clearInterval(t); map.setView([{lat}, {lon}], 10); }}"
-            "  else if (++n > 100) clearInterval(t);"
-            "}, 100); })()"
-        )
-        return [*(events if isinstance(events, list) else [events]), frame]
+        """``on_load``: ``?lang=``, ``?r=``, then ``?lat=&lon=`` as a map click, so the address of a
+        result opens it again. Absent or bad values leave the page as it loads without them."""
+        return self._open_link("nm-world-map", 10)
 
     def toggle_sidebar(self):
         self.sidebar_open = not self.sidebar_open
@@ -131,7 +119,7 @@ class WorldUIMixin(rx.State, mixin=True):
 
     @rx.var
     def show_quickstart(self) -> bool:
-        return self.quickstart_seen != "1"
+        return self.quickstart_seen != "1" and not self.opened_by_link
 
     def dismiss_quickstart(self):
         self.quickstart_seen = "1"
@@ -142,6 +130,7 @@ class WorldUIMixin(rx.State, mixin=True):
 
     def reset_quickstart(self):
         self.quickstart_seen = ""
+        self.opened_by_link = False
         self.help_open = False
 
     def set_cite_open(self, value: bool):

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...state._address import AddressMixin
 from ._analysis import CanadaAnalysisMixin
 from ._export import CanadaExportMixin
 from ._gbif import CanadaGbifMixin
@@ -29,7 +30,7 @@ from ._search import CanadaSearchMixin
 from ._ui import CanadaUIMixin
 
 
-class CanadaState(CanadaAnalysisMixin, CanadaExportMixin, CanadaGbifMixin,
+class CanadaState(AddressMixin, CanadaAnalysisMixin, CanadaExportMixin, CanadaGbifMixin,
                   CanadaLayersMixin, CanadaPointMixin, CanadaSearchMixin,
                   CanadaUIMixin, rx.State):
     """Root state for the ``/canada`` route."""

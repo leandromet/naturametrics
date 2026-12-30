@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.place_link import copy_link_button
 from ...components.panel_kit import biomass_panel, metrics_panel, right_tabs
 
 from .gbif_panel import gbif_buffer_panel
@@ -78,7 +79,12 @@ def _land_cover_panel() -> rx.Component:
                     ),
                     rx.fragment(),
                 ),
-                spacing="2", align="center",
+                rx.cond(
+                    S.has_point & S.has_result,
+                    copy_link_button(S.language, variant="ghost", color_scheme="jade"),
+                    rx.fragment(),
+                ),
+                spacing="3", align="center", wrap="wrap",
                 flex=["1 1 100%", "1 1 100%", "1 1 auto", "1 1 auto"],
                 min_width="0",
             ),
@@ -387,6 +393,9 @@ def results_drawer() -> rx.Component:
         border_top="1px solid var(--gray-5)",
         background="var(--color-panel-solid)",
         position="relative",
+        # the "Built with Reflex" badge sits over the bottom-right corner: the end of the results
+        # scrolls clear of it
+        padding_bottom="3.25rem",
         max_height=["none", "none", "none", S.results_panel_height],
         overflow_y=["visible", "visible", "visible", "auto"],
         flex_shrink="0",

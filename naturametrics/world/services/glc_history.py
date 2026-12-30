@@ -42,7 +42,8 @@ def buffer_box(p: Point, radius_km: float) -> tuple[float, float, float, float]:
 
 def glc_mosaic(box: tuple[float, float, float, float]):
     """The GLC-FCS30D tiles under a box as one multi-band image (bands ``b1``…``b23``), on the
-    tiles' own 30 m grid (a mosaic otherwise loses it and would reduce on a 1° default)."""
+    tiles' own 30 m grid (a mosaic otherwise loses it and would reduce on a 1° default). Pixels with
+    no class are masked."""
     import ee
 
     names = glc_earth.tiles_in_box(box)
@@ -50,7 +51,7 @@ def glc_mosaic(box: tuple[float, float, float, float]):
         raise ValueError("no GLC-FCS30D tile under this box (open ocean)")
     asset = glc_earth._index()["asset_dir"]
     imgs = [ee.Image(f"{asset}/{n}") for n in names]
-    mosaic = ee.ImageCollection.fromImages(imgs).mosaic()
+    mosaic = ee.ImageCollection.fromImages(imgs).map(glc_earth.without_fill).mosaic()
     return mosaic.setDefaultProjection(imgs[0].select("b1").projection())
 
 
@@ -66,6 +67,13 @@ def stacked_glc_image(years: list[int] | None, box: tuple[float, float, float, f
     import ee
 
     return ee.Image.cat([mosaic.select(glc.source_band(y)).rename(glc.band_for_year(y)) for y in years])
+
+
+def split_no_data(counts: dict[int, float]) -> tuple[dict[int, float], float]:
+    """A histogram's land-cover classes, and the share (%) of its pixels without one."""
+    classes = {c: n for c, n in counts.items() if n > 0 and glc.is_class(c)}
+    total = sum(n for n in counts.values() if n > 0)
+    return classes, (100.0 * (total - sum(classes.values())) / total if total else 0.0)
 
 
 def _histogram_call(fc, image, scale: int, tile_scale: int):
@@ -124,7 +132,8 @@ def land_cover_history(
     years = years or glc.years_for(region)
     bands = [glc.band_for_year(y) for y in years]
     fc = buffer_collection(p, radii_km, mode)
-    image = stacked_glc_image(years, buffer_box(p, max(radii_km)))
+    # No-data comes back as code 0 so that it is counted, once, and reported apart from the classes.
+    image = stacked_glc_image(years, buffer_box(p, max(radii_km))).unmask(0, False)
 
     prov = Provenance(
         name="world_landuse_history",
@@ -175,6 +184,7 @@ def land_cover_history(
     }
 
     records: list[dict[str, Any]] = []
+    no_data: dict[str, dict[str, float]] = {}
     single_band = len(bands) == 1
     for feat in hist["features"]:
         props = feat["properties"]
@@ -193,14 +203,13 @@ def land_cover_history(
                 year = years[0]
             else:
                 continue
-            for class_id, count in histogram.items():
-                count = float(count)
-                if count <= 0:
-                    continue
+            classes, missing = split_no_data({int(float(c)): float(n) for c, n in histogram.items()})
+            no_data.setdefault(f"{radius:g}", {})[str(year)] = round(missing, 2)
+            for class_id, count in classes.items():
                 records.append({
                     "radius_km": float(radius),
                     "year": year,
-                    "class_id": int(float(class_id)),
+                    "class_id": class_id,
                     "pixels": count,
                     "area_ha": count * area_per_px_ha,
                 })
@@ -216,6 +225,9 @@ def land_cover_history(
                             ascending=[True, True, False]).reset_index(drop=True)
 
     prov.extra["mean_pixel_area_m2"] = {str(k): round(v, 2) for k, v in px_area.items()}
+    prov.extra["no_data_codes"] = "0 and 250 (filled value), and any code outside the legend"
+    prov.extra["no_data_pct_by_radius_and_year"] = no_data
+    prov.extra["no_data_note"] = "left out of the classes, the areas and the percentages"
     prov.extra["n_records"] = len(df)
     logger.info("GLC history for %s: %s records across %s buffers",
                 p, len(df), len(px_area))
@@ -263,7 +275,7 @@ def pixel_series(p: Point, years: list[int] | None = None
     records = []
     for year in years:
         raw = values.get(glc.band_for_year(year))
-        class_id = int(raw) if raw is not None else None
+        class_id = int(raw) if raw is not None and glc.is_class(int(raw)) else None
         records.append({
             "year": year,
             "class_id": class_id,
@@ -325,7 +337,7 @@ def preview_land_cover(p: Point, radius_km: float = 10.0) -> dict[str, Any]:
 
     def shares(band: str) -> dict[int, float]:
         hist = raw.get(band) or {}
-        counts = {int(float(k)): float(v) for k, v in hist.items() if float(v) > 0}
+        counts, _missing = split_no_data({int(float(k)): float(v) for k, v in hist.items()})
         total = sum(counts.values())
         if not total:
             return {}

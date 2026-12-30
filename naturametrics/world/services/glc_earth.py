@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ..config.glc import FILL_CODES, is_class
 from ...services.ee_client import get_ee
 from ...services.tiles import get_tile_url
 
@@ -92,19 +93,28 @@ def tile_covering(lat: float, lon: float) -> str | None:
     return name if name in set(_index()["tiles"]) else None
 
 
+def without_fill(img):
+    """A tile with its filled values (no class) masked in every band. Applied before any mosaic: the
+    tiles overlap by a pixel, and an unmasked border would hide the neighbour's class."""
+    keep = img.neq(FILL_CODES[0])
+    for code in FILL_CODES[1:]:
+        keep = keep.And(img.neq(code))
+    return img.updateMask(keep)
+
+
 def _mosaic(ee, year: int, box: tuple[float, float, float, float] | None):
     names = tiles_in_box(box) if box else list(_index()["tiles"])
     band = band_for_year(year)
     asset = _index()["asset_dir"]
     imgs = [ee.Image(f"{asset}/{n}").select(band) for n in names]
-    return ee.ImageCollection.fromImages(imgs).mosaic()
+    return ee.ImageCollection.fromImages(imgs).map(without_fill).mosaic()
 
 
 def tile_url(key: str, year: int, box: tuple[float, float, float, float] | None) -> str | None:
     """A GLC-FCS30D tile URL for a year over a box (no box: every tile). No-data and sea water are
     transparent, so the basemap shows through; continental water is kept."""
     year = min(max(year, YEARS[0]), YEARS[-1])
-    cache_key = f"nm_world_glc_sea_{key}_{year}"
+    cache_key = f"nm_world_glc_sea2_{key}_{year}"
 
     def build():
         ee = get_ee()
@@ -113,7 +123,7 @@ def tile_url(key: str, year: int, box: tuple[float, float, float, float] | None)
         # inland water (lakes, rivers) stays where the DEM has values.
         coll = ee.ImageCollection(DEM).select("DEM")
         dem = coll.mosaic()
-        keep = img.neq(0).And(img.neq(210).Or(dem.mask()))
+        keep = img.neq(210).Or(dem.mask())
         return img.updateMask(keep)
 
     return get_tile_url(cache_key, build, {"min": 0, "max": 255, "palette": legend()["palette"]})
@@ -133,6 +143,8 @@ def landcover(lat: float, lon: float, year: int) -> dict[str, Any] | None:
     if value is None:
         return None
     code = int(value)
+    if not is_class(code):
+        return None
     info = legend()["legend"].get(str(code), {})
     return {"year": year, "code": code, "pt": info.get("pt", str(code)), "en": info.get("en", str(code)),
             "group": info.get("group", ""), "color": info.get("hex", "#808080")}

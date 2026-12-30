@@ -242,6 +242,7 @@ TRANSLATIONS_PT: dict[str, str] = {
     'start_hint': 'Clique em qualquer ponto do mapa, de 60°S a 85°N, para começar',
     'glc_toggle_label': 'Cobertura do solo GLC-FCS30D',
     'glc_coverage_note': 'O GLC-FCS30D é um mapa global de cobertura do solo a 30 m, um por ano de 2000 a 2022. A página abre com as Américas e Europa–África; Ásia e Australásia carregam sob demanda.',
+    'glc_no_data_note': '{pct}% do círculo não tem dado no mapa de origem. Essa parte fica fora das áreas e das porcentagens.',
     'glc_empty': 'Sem cobertura do solo GLC-FCS30D aqui (água aberta, ou fora dos seus tiles). Os painéis de distúrbio, fogo, dossel e mudança florestal ainda respondem onde há terra.',
     'err_extra_failed': 'Falha ao consultar o Earth Engine: {exc}',
     'dist_title': 'Histórico de distúrbios',

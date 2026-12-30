@@ -3,14 +3,15 @@
 One 30 m land-cover map per year, **2000–2022**, for the whole globe: the community-catalog tiles
 ``projects/sat-io/open-datasets/GLC-FCS30D/annual`` (961 tiles of 5° × 5°, 23 bands ``b1``…``b23``,
 2000 = ``b1``). Zhang, X. et al. (2021), *GLC_FCS30D*, Earth System Science Data 13; Zenodo
-doi 10.5281/zenodo.8239305. It has a fine classification (33 codes) and the same series everywhere,
+doi 10.5281/zenodo.8239305. It has a fine classification (36 codes, no-data aside) and the same series everywhere,
 so there is no "starts late" or "stops at 58°N" caveat; the page says only that it begins in 2000
 and that it is a global product, less exact locally than a national map.
 
 The module keeps the names the NLCD module had (``band_for_year``, ``label``, ``color``, the group
 sets, ``STACK_PRIORITY``, ``years_for``, ``nearest_year``) so the history, chart and export code reads
 the same on every page. Class names, colours and groups come from ``world/data/glc_legend.json``,
-exported from muda-clima's ``glc_fcs30d`` (one legend for the suite).
+exported from muda-clima's ``glc_fcs30d`` (one legend for the suite), plus the three coastal wetlands
+it lacked: 185 mangrove, 186 salt marsh, 187 tidal flat (GLC_FCS30D user guide, Zenodo 8239305).
 """
 
 from __future__ import annotations
@@ -57,6 +58,11 @@ def label(class_id: int, lang: str = "en") -> str:
     return info["pt" if lang == "pt" else "en"]
 
 
+def is_class(class_id: int) -> bool:
+    """Whether a code is a land-cover class: in the legend, so neither a filled value nor a stray one."""
+    return str(class_id) in _legend()["legend"]
+
+
 def color(class_id: int) -> str:
     info = _legend()["legend"].get(str(class_id))
     return info["hex"] if info else "#cccccc"
@@ -71,13 +77,20 @@ GLC_VIS = {"min": 0, "max": 255, "palette": GLC_PALETTE}
 # Class groups — same names as the other pages', so shared code keeps working.
 # --------------------------------------------------------------------------- #
 FOREST = frozenset({51, 52, 61, 62, 71, 72, 81, 82, 91, 92})
-WETLAND = frozenset({180, 181, 182, 183, 184})
+WETLAND = frozenset({180, 181, 182, 183, 184, 185, 186, 187})
 GRASS_SHRUB = frozenset({120, 121, 122, 130, 140, 150, 152, 153})
 WATER = frozenset({210})
 BARREN = frozenset({200, 201, 202, 220})        # bare ground, and permanent ice and snow
 BURNT: frozenset = frozenset()                   # GLC has no burnt-area class
 URBAN = frozenset({190})
-NO_DATA: frozenset = frozenset()
+#: The source's "filled value": pixels with no class. Code 0 is the border of the 5° tiles (they
+#: overlap by a pixel, so a tile's own border hides the neighbour's class) and part of the sea;
+#: 250 is seen in the far north. Never a land cover, never in an area or a percentage.
+FILL_CODES = (0, 250)
+NO_DATA: frozenset = frozenset(FILL_CODES)
+#: The share without data the interface mentions, in % of the circle; below it, a stray pixel.
+NO_DATA_NOTE_PCT = 0.5
+
 CROPLAND = frozenset({10, 11, 12, 20})
 
 NATURAL_VEGETATION = FOREST | WETLAND | GRASS_SHRUB

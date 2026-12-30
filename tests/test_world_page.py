@@ -104,3 +104,44 @@ def test_climate_tab_says_no_data_when_nothing_is_there(monkeypatch):
     monkeypatch.setattr(glc_earth, "terrain", lambda lat, lon: None)
     rows = climate_rows.build_rows(-30.0, -30.0, "en")
     assert len(rows) == 1 and rows[0]["style"] == "muted"
+
+
+def test_coastal_wetlands_have_names_and_colours():
+    assert [glc.label(c, "pt") for c in (185, 186, 187)] == ["Mangue", "Marisma", "Planície de maré"]
+    assert all(glc.GLC_PALETTE[c] == glc.color(c).lstrip("#") != "808080" for c in (185, 186, 187))
+
+
+def test_filled_values_are_not_classes():
+    assert not any(glc.is_class(c) for c in (0, 250, 77)) and glc.is_class(190)
+    classes, missing = glc_history.split_no_data({0: 3.0, 250: 1.0, 190: 90.0, 120: 6.0})
+    assert classes == {190: 90.0, 120: 6.0} and missing == pytest.approx(4.0)
+    assert glc_history.split_no_data({}) == ({}, 0.0)
+
+
+def _history(monkeypatch, histogram):
+    from unittest import mock
+    features = lambda props: {"features": [{"properties": {"radius_km": 0.5, **props}}]}
+    monkeypatch.setattr(glc_history, "get_ee", lambda: None)
+    monkeypatch.setattr(glc_history, "buffer_collection", lambda *a: None)
+    monkeypatch.setattr(glc_history, "stacked_glc_image", lambda *a: mock.MagicMock())
+    monkeypatch.setattr(glc_history, "_histogram_call", lambda *a: features({"histogram": histogram}))
+    monkeypatch.setattr(glc_history, "_pixel_area_call", lambda *a: features({"mean": 900.0}))
+    return glc_history.land_cover_history(geo.point(lat=-3.1, lon=-60.0), (0.5,), years=[2022])
+
+
+def test_no_data_stays_out_of_the_history_and_is_declared(monkeypatch):
+    from naturametrics.world.services.exports import _metadata_sheet
+    df, prov = _history(monkeypatch, {"0": 4, "190": 96})
+    assert list(df["class_id"]) == [190] and df["area_ha"].iloc[0] == pytest.approx(8.64)
+    assert prov.extra["no_data_pct_by_radius_and_year"] == {"0.5": {"2022": 4.0}}
+    fields = [r[0] for r in _metadata_sheet([("land cover", prov.to_dict())], "p").rows]
+    assert "extra.no_data_pct_by_radius_and_year" in fields and "extra.no_data_codes" in fields
+
+
+@pytest.mark.parametrize("pct, lang, shown", [(3.8, "pt", "3,8%"), (3.8, "en", "3.8%"), (0.5, "pt", ""), (0, "en", "")])
+def test_the_page_says_how_much_has_no_data(pct, lang, shown):
+    from naturametrics.world.state import WorldState
+    s = WorldState(_reflex_internal_init=True)
+    s.language, s.selected_radius = lang, 0.5
+    s._provenance = {"extra": {"no_data_pct_by_radius_and_year": {"0.5": {"2022": pct}}}}
+    assert s.no_data_note.startswith(shown) and bool(s.no_data_note) == bool(shown)

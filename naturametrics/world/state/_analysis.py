@@ -289,6 +289,18 @@ class WorldAnalysisMixin(rx.State, mixin=True):
         ]
 
     @rx.var(cache=True)
+    def no_data_note(self) -> str:
+        """The share of the circle the source map leaves without a class, when it is worth saying."""
+        by_year = (self._provenance.get("extra") or {}).get(
+            "no_data_pct_by_radius_and_year", {}).get(f"{self.selected_radius:g}", {})
+        pct = max(by_year.values(), default=0.0)
+        if pct <= glc.NO_DATA_NOTE_PCT:
+            return ""
+        text = f"{pct:.1f}"
+        return self.tr["glc_no_data_note"].format(
+            pct=text.replace(".", ",") if self.language == "pt" else text)
+
+    @rx.var(cache=True)
     def provenance_line(self) -> str:
         p = self._provenance
         if not p:

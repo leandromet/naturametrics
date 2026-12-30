@@ -242,6 +242,7 @@ TRANSLATIONS_EN: dict[str, str] = {
     'start_hint': 'Click anywhere on the map, from 60°S to 85°N, to start',
     'glc_toggle_label': 'GLC-FCS30D land cover',
     'glc_coverage_note': 'GLC-FCS30D is a global land-cover map at 30 m, one map per year from 2000 to 2022. The page opens with the Americas and Europe–Africa; Asia and Australasia load on request.',
+    'glc_no_data_note': '{pct}% of the circle has no data in the source map. That part is left out of the areas and percentages.',
     'glc_empty': 'No GLC-FCS30D land cover here (open water, or outside its tiles). The disturbance, fire, canopy and forest-change panels still answer where there is land.',
     'err_extra_failed': 'Earth Engine query failed: {exc}',
     'dist_title': 'Disturbance history',

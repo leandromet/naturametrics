@@ -35,6 +35,8 @@ class USExportMixin(rx.State, mixin=True):
             # Stale text from a previous run would read as this run's status.
             self.export_error = ""
             self.export_result = ""
+            self.share_error = ""
+            self.share_result = ""
 
     @rx.event(background=True)
     async def download_study_point(self):

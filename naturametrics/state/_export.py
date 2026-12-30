@@ -111,6 +111,8 @@ class ExportMixin(rx.State, mixin=True):
             # the status of the run the user is about to start.
             self.export_error = ""
             self.export_result = ""
+            self.share_error = ""
+            self.share_result = ""
         self.export_confirm_pending = False
 
     def set_export_source(self, value: str | list[str]):

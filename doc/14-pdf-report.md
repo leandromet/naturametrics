@@ -661,3 +661,23 @@ English document. With a 5-point multi-selection on screen, the same button give
 - A per-chart "include in report" toggle. Sections are all-or-nothing in v1.
 - Scheduled or batch reports. This app has no batch lane, and R2 would have to be revisited.
 - Maps for biomass, Hansen and IBGE (§6).
+
+## 13. The image to send (Naturametrics)
+
+The download dialog also gives one PNG with the place, one sentence, the map, up to three
+then-and-now numbers, the source and the address of the result (with a QR code), in two shapes:
+1080×1350 and 1200×630. A second button saves only the map, 1600 px wide, with its legend.
+
+- `report_kit/share.py` draws: `ShareCard`, `render_share`, `render_map_image`. It knows nothing
+  about any app. Text shrinks in steps, never under 24 px; past that it raises, it never cuts text.
+- `services/share_image.py` holds the rules common to the four pages (`finding`, `sentence`,
+  `build`) and the Brazil `Page`; `canada/`, `usa/` and `world/services/share_image.py` hold theirs.
+- The sentence only gives two shares and two years. It never names a cause.
+- Canada is named by province only, and Nunavut by coordinates: the image never names, maps or
+  analyses a specific Indigenous area.
+- The share image groups the classes in colours that stay apart for colour-blind readers. The map
+  image keeps the official palette, and each class is written in the legend.
+- There is no image without a land-cover history, or for a selection or a drawn area. The dialog
+  says why.
+- `imagery_backdrop(..., fill=True)` fills cloud gaps with the next clearest scenes; the report
+  keeps the default.

@@ -18,6 +18,7 @@ import reflex as rx
 from ..config.settings import BUFFER_RADII_KM
 from ..state import AppState
 from ..translations import get_translations
+from .share_image import share_image_section
 
 _RADII = ", ".join(f"{r:g}" for r in sorted(BUFFER_RADII_KM))
 
@@ -394,6 +395,7 @@ def exportar_dialog() -> rx.Component:
                     _study_point_section(),
                     rx.divider(),
                     _report_section(),
+                    share_image_section(AppState),
                     rx.divider(),
                     _selection_section(),
                     rx.divider(),

@@ -6,6 +6,7 @@ import reflex as rx
 
 from ...config.citation import DATA_SOURCES, DATA_SOURCES_EN
 from ...config.settings import BUFFER_RADII_KM
+from ...components.share_image import share_image_section
 from ..state import CanadaState as S
 from ..translations import get_translations
 
@@ -239,6 +240,7 @@ def export_dialog() -> rx.Component:
                                color_scheme="jade", size="1", width="100%"),
                     rx.fragment(),
                 ),
+                share_image_section(S),
                 rx.callout(S.tr["provenance_callout"], icon="info", size="1",
                            color_scheme="gray", width="100%"),
                 spacing="3", align_items="start", width="100%",

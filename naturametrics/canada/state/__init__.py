@@ -21,6 +21,7 @@ from __future__ import annotations
 import reflex as rx
 
 from ...state._address import AddressMixin
+from ...state._share import ShareImageMixin
 from ._analysis import CanadaAnalysisMixin
 from ._export import CanadaExportMixin
 from ._gbif import CanadaGbifMixin
@@ -30,10 +31,17 @@ from ._search import CanadaSearchMixin
 from ._ui import CanadaUIMixin
 
 
-class CanadaState(AddressMixin, CanadaAnalysisMixin, CanadaExportMixin, CanadaGbifMixin,
+class CanadaState(AddressMixin, ShareImageMixin, CanadaAnalysisMixin, CanadaExportMixin, CanadaGbifMixin,
                   CanadaLayersMixin, CanadaPointMixin, CanadaSearchMixin,
                   CanadaUIMixin, rx.State):
     """Root state for the ``/canada`` route."""
+
+    def _share_page(self):
+        from ..services.share_image import CANADA
+        return CANADA
+
+    def _share_map_year(self):
+        return self.aci_year if self.show_aci else None
 
 
 __all__ = ["CanadaState"]

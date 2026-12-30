@@ -66,9 +66,12 @@ steps:
       - --image=${_IMAGE}:${SHORT_SHA}
       - --region=${_REGION}
       - --service-account=${_RUNTIME_SA}
-      - --cpu=2
-      - --memory=4Gi
-      - --concurrency=40
+      # Size from 30 days of use (2026-12-30): memory peaked at 1.4 GiB, CPU at 0.7 core.
+      # Concurrency counts every file of a page, not visitors: at 40, five visitors
+      # already started a second instance, which rebuilds the site for a minute first.
+      - --cpu=1
+      - --memory=2Gi
+      - --concurrency=400
       - --timeout=300
       - --min-instances=0
       - --max-instances=4

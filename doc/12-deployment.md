@@ -25,8 +25,8 @@ Built and run before writing any of this down:
 | Idle memory | **~356 MB** |
 | Console errors | 0 |
 
-**~356 MB idle against a 4 GiB limit** leaves a very wide margin. The request path is
-network-bound (`getInfo` waiting on Earth Engine), so 2 vCPU is the right shape; the
+**~356 MB idle, 1.4 GiB at the busiest hour of December 2026,** against a 2 GiB limit. The request path is
+network-bound (`getInfo` waiting on Earth Engine), so 1 vCPU is enough; the
 64-thread EE pool costs threads, not cores.
 
 ---
@@ -36,18 +36,19 @@ network-bound (`getInfo` waiting on Earth Engine), so 2 vCPU is the right shape;
 ```
 service        naturametrics
 region         us-west1               # matches yvynation-reflex
-cpu            2
-memory         4Gi
-concurrency    40                     # Reflex holds per-session state in-process
+cpu            1
+memory         2Gi
+concurrency    400                    # requests, not visitors: see below
 timeout        300s
 min-instances  0                      # 1 if cold starts become annoying
 max-instances  4
 ```
 
-**Why `--concurrency 40` and not the default 80:** Reflex keeps per-session state in the
-worker process, and each active session holds its analysis DataFrame. 40 concurrent
-sessions at a few MB each is comfortable inside 4 GiB; 80 is closer to the edge than
-there is any reason to be.
+**Why `--concurrency 400`** (it was 40 until 30 December 2026): Cloud Run counts each file of a page as a
+request, about 20 per visitor. At 40, five visitors at once started a second instance, and a new instance
+rebuilds the whole site first (`reflex run --env prod`), about a minute. In the test all five timed out.
+At 400, ten visitors at once were all served by 1 vCPU. The state of each session still lives in memory,
+a few MB each, so watch the memory chart if there are ever more than 100 visitors at once.
 
 **Why `max-instances 4`:** the tile-URL cache is per-instance, so every extra instance
 re-mints URLs Earth Engine has already produced for another. Scaling wide is cheap for
@@ -95,9 +96,9 @@ gcloud run deploy naturametrics \
   --region $REGION \
   --project $PROJECT_ID \
   --service-account $SA \
-  --cpu 2 \
-  --memory 4Gi \
-  --concurrency 40 \
+  --cpu 1 \
+  --memory 2Gi \
+  --concurrency 400 \
   --timeout 300 \
   --min-instances 0 \
   --max-instances 4 \

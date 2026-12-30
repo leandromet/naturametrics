@@ -39,6 +39,7 @@ region         us-west1               # matches yvynation-reflex
 cpu            1
 memory         2Gi
 concurrency    400                    # requests, not visitors: see below
+cpu target     0.9                    # start a second instance only near the limit
 timeout        300s
 min-instances  0                      # 1 if cold starts become annoying
 max-instances  4
@@ -47,7 +48,8 @@ max-instances  4
 **Why `--concurrency 400`** (it was 40 until 30 December 2026): Cloud Run counts each file of a page as a
 request, about 20 per visitor. At 40, five visitors at once started a second instance, and a new instance
 rebuilds the whole site first (`reflex run --env prod`), about a minute. In the test all five timed out.
-At 400, ten visitors at once were all served by 1 vCPU. The state of each session still lives in memory,
+At 400, ten visitors at once were all served by 1 vCPU, the slowest in 9.5 seconds. The CPU target of 0.9
+avoids the same problem from the other trigger: by default a second instance starts at about 60% of the CPU. The state of each session still lives in memory,
 a few MB each, so watch the memory chart if there are ever more than 100 visitors at once.
 
 **Why `max-instances 4`:** the tile-URL cache is per-instance, so every extra instance
@@ -99,6 +101,7 @@ gcloud run deploy naturametrics \
   --cpu 1 \
   --memory 2Gi \
   --concurrency 400 \
+  --scaling-cpu-target 0.9 \
   --timeout 300 \
   --min-instances 0 \
   --max-instances 4 \

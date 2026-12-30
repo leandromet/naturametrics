@@ -72,6 +72,9 @@ steps:
       - --cpu=1
       - --memory=2Gi
       - --concurrency=400
+      # Default is about 60% of the CPU. With 1 CPU, ten visitors passed it and were
+      # sent to a second instance that was still building the site.
+      - --scaling-cpu-target=0.9
       - --timeout=300
       - --min-instances=0
       - --max-instances=4

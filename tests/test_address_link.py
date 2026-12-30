@@ -137,4 +137,4 @@ def test_every_page_carries_the_place_and_offers_the_link(page):
     mod, fn = page.split(":")
     text = str(getattr(importlib.import_module(f"naturametrics.{mod}"), fn)().render())
     assert text.count("window.__umaPlace=true") == 1
-    assert "uma-copy-link" in text
+    assert "data-uma-copy" in text

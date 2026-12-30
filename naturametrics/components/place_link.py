@@ -107,6 +107,7 @@ def copy_link_button(language, *, warning: Optional[Mapping[str, str]] = None, *
     """Copies the address of the result on screen. Show it only when there is a result.
 
     The button's own label answers "copied" for two seconds, so no toast provider is needed.
+    A page may hold it twice (side column and phone sheet): the one on screen answers.
     ``warning`` (en/pt/es/fr) is shown on hover and read by screen readers, for a link that
     identifies something, such as a rural property."""
     script = ("(function(b){if(!b)return;var s=b.querySelector('[data-uma-label]'),t=s.textContent;"
@@ -114,12 +115,13 @@ def copy_link_button(language, *, warning: Optional[Mapping[str, str]] = None, *
               "function say(m){s.textContent=m;setTimeout(function(){s.textContent=t;delete b.dataset.busy;},2000);}"
               "var p=navigator.clipboard?navigator.clipboard.writeText(window.location.href):Promise.reject();"
               "p.then(function(){say(b.dataset.ok);},function(){say(b.dataset.no);});"
-              "})(document.getElementById('uma-copy-link'))")
+              "})(Array.from(document.querySelectorAll('[data-uma-copy]')).find("
+              "function(b){return b.getClientRects().length;}))")
     tip = {c: COPY[c] + (f". {warning[c]}" if warning else "") for c in _LANGS}
     return rx.button(
         rx.icon("link", size=14),
         rx.el.span(_by_lang(COPY, language), custom_attrs={"data-uma-label": ""}, aria_live="polite"),
-        id="uma-copy-link", on_click=rx.call_script(script), title=_by_lang(tip, language),
-        custom_attrs={"data-ok": _by_lang(COPIED, language), "data-no": _by_lang(FAILED, language)},
+        on_click=rx.call_script(script), title=_by_lang(tip, language),
+        custom_attrs={"data-uma-copy": "", "data-ok": _by_lang(COPIED, language), "data-no": _by_lang(FAILED, language)},
         **{"size": "1", "variant": "soft", **props},
     )

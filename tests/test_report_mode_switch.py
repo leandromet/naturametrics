@@ -92,6 +92,7 @@ def _snapshot_state(**kw):
     base.update(kw)
     s = SimpleNamespace(**base)
     s._mode_pick = types.MethodType(ExportMixin._mode_pick, s)
+    s._place_results = lambda: []
     s._report_is_selection = types.MethodType(ExportMixin._report_is_selection, s)
     return s
 

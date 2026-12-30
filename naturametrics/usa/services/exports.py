@@ -121,6 +121,7 @@ def study_point_workbook(
     fire_prov: dict[str, Any] | None = None,
     canopy: list[dict[str, Any]] | None = None,
     canopy_prov: dict[str, Any] | None = None,
+    more_sheets: list | None = None,
 ) -> tuple[bytes, str]:
     """Build the workbook. Returns ``(bytes, filename)``."""
     sheets: list[ods.Sheet] = [
@@ -184,6 +185,7 @@ def study_point_workbook(
         if not frame.empty:
             sheets.append(ods.sheet_from_dataframe(name, frame, cols))
 
+    sheets.extend(more_sheets or [])
     sheets.append(_class_dictionary_sheet())
 
     data = ods.write(sheets)

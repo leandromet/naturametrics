@@ -108,6 +108,7 @@ def study_point_workbook(
     change: dict[str, Any],
     change_prov: dict[str, Any] | None,
     loss_series: list[dict[str, Any]],
+    more_sheets: list | None = None,
 ) -> tuple[bytes, str]:
     """Build the workbook. Returns ``(bytes, filename)``."""
     sheets: list[ods.Sheet] = [
@@ -176,6 +177,7 @@ def study_point_workbook(
         sheets.append(ods.sheet_from_dataframe(
             "loss_by_year", loss_df, ["year", "loss_ha"]))
 
+    sheets.extend(more_sheets or [])
     sheets.append(_class_dictionary_sheet())
 
     data = ods.write(sheets)

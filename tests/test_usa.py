@@ -80,7 +80,7 @@ def test_no_leftover_canadian_vocabulary_in_the_translations():
     bad = re.compile(r"Canad|AAFC|NTEMS|ACI\b|Kelowna|Prairie|58°N", re.I)
     for table in (TRANSLATIONS_EN, TRANSLATIONS_PT):
         for key, text in table.items():
-            if key in {"go_to_canada"} or "Brazil or Canada page" in text \
+            if key in {"go_to_canada", "city_people_hidden"} or "Brazil or Canada page" in text \
                     or "Brasil ou do Canadá" in text:
                 continue
             assert not bad.search(text), (key, text)

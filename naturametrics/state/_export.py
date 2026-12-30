@@ -361,6 +361,7 @@ class ExportMixin(rx.State, mixin=True):
             connectivity_prov = plain(self._connectivity_provenance)
             biomass = plain(self._biomass)
             biomass_prov = plain(self._biomass_provenance)
+            more = self._place_results()
             lat, lon = self.study_lat, self.study_lon
             identity = {
                 "source": self.point_source,
@@ -377,7 +378,7 @@ class ExportMixin(rx.State, mixin=True):
                 pixel_prov, identity, age_point, age_point_prov, age_buffers,
                 age_buffers_prov, change, change_prov, landscape_metrics,
                 landscape_metrics_prov, connectivity, connectivity_prov,
-                biomass, biomass_prov, self.buffer_shape)
+                biomass, biomass_prov, self.buffer_shape, more)
         except Exception as exc:  # noqa: BLE001
             logger.exception("Study-point export failed")
             async with self:
@@ -532,6 +533,7 @@ class ExportMixin(rx.State, mixin=True):
                 "age_point_prov": plain(self._age_point_provenance),
                 "change": plain(self._change_stats),
                 "change_prov": plain(self._change_provenance),
+                "place_data": self._place_results(),
                 "connectivity": plain(self._connectivity),
                 "connectivity_prov": plain(self._connectivity_provenance),
             })
@@ -916,11 +918,12 @@ def _build_study_point(lat, lon, history, prov, pixel, pixel_prov, identity,
                        age_buffers_prov=None, change=None, change_prov=None,
                        landscape_metrics=None, landscape_metrics_prov=None,
                        connectivity=None, connectivity_prov=None,
-                       biomass=None, biomass_prov=None, buffer_shape="circle"):
+                       biomass=None, biomass_prov=None, buffer_shape="circle", more=None):
     """Rebuild the frames and write the workbook, off the event loop."""
     import pandas as pd
 
     from ..services.geo import point
+    from ..services.place_view import sheets as place_sheets
     from ..services.provenance import Provenance
 
     def revive(d: dict | None) -> Provenance | None:
@@ -952,6 +955,7 @@ def _build_study_point(lat, lon, history, prov, pixel, pixel_prov, identity,
         biomass=pd.DataFrame(biomass) if biomass else None,
         biomass_prov=revive(biomass_prov),
         buffer_shape=buffer_shape,
+        more_sheets=place_sheets(more or [], "pt"),      # this workbook is in Portuguese
     )
 
 

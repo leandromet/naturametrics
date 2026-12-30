@@ -499,6 +499,22 @@ ever needed; nothing in the current design forecloses it.
 
 ---
 
+## 7b. More about this place — five themes, on request
+
+`config/place_data.py` (datasets, years, limits), `services/place_data.py` (Earth Engine), `services/place_view.py`
+(words, table, chart, tabs). A button per theme on the four pages, never on a click; one answer is kept 24 h in memory.
+
+| Theme | Asset | Years | Licence | Watch out |
+|---|---|---|---|---|
+| City and people | `JRC/GHSL/P2023A/GHS_BUILT_S`, `GHS_POP` | 1975–2020, every 5 | open, with citation | the collection also has projections (2025, 2030): never used. Totals are summed on the native 100 m grid. Curitiba 2010: 1,802,655 against 1,751,907 in the census (+2.9%) |
+| Ground heat | `MODIS/061/MYD11A2` | 2003–2025 | no restriction | surface, not air; Aqua's overpass drifts later since 2022: compare circle with ring |
+| Water | `JRC/GSW1_4/YearlyHistory`; Brazil: MapBiomas Water C5 | 1984–2021; 1985–2025 | open with "Source: EC JRC/Google"; CC BY-SA 4.0 | years with >5% unseen of the cells ever wet are skipped |
+| Night lights | `NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG` | 2014–2025 | public domain | LED lamps emit less of what the sensor sees |
+| Causes of tree loss | WRI/Google DeepMind drivers v1.3, 1 km, over Hansen v1.13 | 2001–2025 | CC BY 4.0 | a model's estimate, always beside Hansen |
+
+**People in Canada**: `POPULATION_HIDDEN_ON` in `config/place_data.py` leaves the number of people out on the Canada
+page and for a point in Canada opened on another page; built area stays. Empty the set to show it.
+
 ## 8. Storage footprint and git policy
 
 | Artefact | Where | In git? |

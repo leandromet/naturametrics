@@ -12,6 +12,7 @@ import reflex as rx
 
 from .place_link import copy_link_button
 from . import result_view as view
+from .place_data import place_section
 from .tab_style import TAB_CHIP, TAB_LIST
 from .gbif_panel import gbif_buffer_panel
 from ..config.mapbiomas import MAPBIOMAS_YEAR_END
@@ -822,7 +823,8 @@ def results_drawer() -> rx.Component:
                 align=rx.breakpoints(initial="stretch", lg="start"), gap="1rem",
                 direction=rx.breakpoints(initial="column", lg="row"),
                 padding=["0.6rem 0.7rem", "0.6rem 0.75rem", "0.75rem 1rem", "0.75rem 1rem"],
-            )),
+            ), place_section(AppState, AppState.has_point & AppState.has_result & ~AppState.multi_mode
+                             & ~AppState.geometry_active)),
             # Empty state. Without it the area under the map is blank white,
             # which reads as a loading failure rather than "nothing chosen yet".
             rx.center(

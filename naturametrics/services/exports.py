@@ -220,6 +220,7 @@ def study_point_workbook(
     biomass: pd.DataFrame | None = None,
     biomass_prov: Provenance | None = None,
     buffer_shape: BufferShape = "circle",
+    more_sheets: list | None = None,
 ) -> tuple[bytes, str]:
     """One spreadsheet for the location currently under analysis.
 
@@ -351,6 +352,7 @@ def study_point_workbook(
         "conectividade", connectivity, CONNECTIVITY_COLUMNS))
     sheets.append(ods.sheet_from_dataframe("biomassa", biomass, BIOMASS_COLUMNS))
 
+    sheets.extend(more_sheets or [])
     sheets.append(_classes_sheet())
 
     label = identity.get("conglomerado") or f"{p.lat:.4f}_{p.lon:.4f}".replace("-", "s")

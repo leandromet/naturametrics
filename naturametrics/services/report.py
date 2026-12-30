@@ -42,6 +42,7 @@ from ..config import vegetation_age as fa
 from ..config.citation import APP_URL, CITATION_TEXT, DATA_SOURCES, DATA_SOURCES_EN
 from ..config.settings import BUFFER_RADII_KM
 from ..report_kit import maps as kmaps
+from . import place_view as pv
 from . import report_text as rt
 from .change_mask import (CHANGE_COLORS, CHANGE_GAIN, CHANGE_LABELS_EN,
                           CHANGE_LABELS_PT, CHANGE_LOSS, FOREST_CODE_BASELINE_YEAR)
@@ -116,6 +117,7 @@ class ReportData:
     veg_compare: pd.DataFrame = field(default_factory=pd.DataFrame)
     veg_compare_prov: dict = field(default_factory=dict)
     gbif_rows: list = field(default_factory=list)
+    place_data: list = field(default_factory=list)     # themes the reader asked for (services/place_data.py)
     overlays: dict = field(default_factory=dict)       # buffer_overlays (what the map shows)
     errors: dict = field(default_factory=dict)         # dataset → error text on screen
     selection_mode: str = "sum"                        # "sum" | "full_area"
@@ -241,6 +243,10 @@ def figure_specs(d: ReportData, lang: str = "pt") -> list[FigureSpec]:
     if not _at(d.veg_compare, ra).empty:
         add("ibge", charts.ibge_comparison_figure(_ibge_matrix(d.veg_compare, ra), lang=L),
             rt.tx("cap_ibge", L, radius=rt.radius_label(ra, shape, L)), aspect=0.62)
+    for res in d.place_data:
+        if res["rows"]:
+            fig = pv.figure(res, L)
+            add(f"place_{res['theme']}", fig, pv.caption(res, L), aspect=min(0.62, fig.layout.height / 620))
     return specs
 
 
@@ -919,6 +925,23 @@ class _Builder:
         blocks.append(rk.Paragraph(rt.gbif_sentence(active, L, self.shape)))
         self.add("gbif", "sec_gbif", blocks)
 
+    def sec_place(self) -> None:
+        """City, heat, water, lights, causes of loss: only the themes asked for on screen."""
+        if not self.d.place_data:
+            self.status("sec_place", "not_run", self.t("reason_place"))
+            return
+        W, blocks = pv.words(self.L), []
+        for res in self.d.place_data:
+            theme = res["theme"]
+            blocks += [rk.Paragraph(f"**{W[theme + '_title']}** ({self.rl(res['radius_km'])})"),
+                       rk.Paragraph(pv.sentence(res, self.L)), self.fig(f"place_{theme}") if res["rows"] else None]
+            if self.o.tables and res["rows"]:
+                heads = pv.heads(res, self.L)
+                blocks.append(rk.Table(heads, pv.table(res, self.L), pv.caption(res, self.L),
+                                       align=["l"] + ["r"] * (len(heads) - 1), max_rows=60))
+            blocks.append(rk.Paragraph(f"*{pv.limits(res, self.L)} {pv.source_line(res, self.L)}*"))
+        self.add("place", "sec_place", blocks)
+
     def sec_per_point(self) -> None:
         d, L = self.d, self.L
         if not d.point_frames or not d.points:
@@ -1047,6 +1070,7 @@ class _Builder:
             self.sec_biomass()
             self.sec_landscape()
             self.sec_ibge()
+            self.sec_place()
             self.sec_gbif()
         self.provenance()
         self.sources()

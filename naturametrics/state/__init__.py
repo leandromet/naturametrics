@@ -22,6 +22,7 @@ from ._geometry import GeometryMixin
 from ._layers import LayersMixin
 from ._point import PointMixin
 from ._search import SearchMixin
+from ._place_data import PlaceDataMixin
 from ._result_view import ResultViewMixin
 from ._share import ShareImageMixin
 from ._ui import UIMixin
@@ -29,7 +30,7 @@ from ._user_points import UserPointsMixin
 
 
 class AppState(AddressMixin, AnalysisMixin, ConglomeradoMixin, ExportMixin, GbifMixin,
-               GeometryMixin, LayersMixin, PointMixin, SearchMixin, ResultViewMixin, ShareImageMixin,
+               GeometryMixin, LayersMixin, PointMixin, SearchMixin, PlaceDataMixin, ResultViewMixin, ShareImageMixin,
                UIMixin, UserPointsMixin, rx.State):
     """Root application state."""
 

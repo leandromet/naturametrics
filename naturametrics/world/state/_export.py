@@ -15,6 +15,7 @@ import logging
 import reflex as rx
 
 from ...services.ods import MIMETYPE
+from ...services.place_view import sheets as place_sheets
 from ...state._proxy import plain
 from ..services.exports import study_point_workbook
 
@@ -64,6 +65,7 @@ class WorldExportMixin(rx.State, mixin=True):
 
         async with self:
             payload = dict(
+                more_sheets=place_sheets(self._place_results(), self.language),
                 point_label=self.point_label,
                 lat=self.study_lat,
                 lon=self.study_lon,

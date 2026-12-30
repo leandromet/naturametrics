@@ -10,6 +10,7 @@ import reflex as rx
 
 from ...components.place_link import copy_link_button
 from ...components import result_view as view
+from ...components.place_data import place_section
 from ...components.panel_kit import biomass_panel, metrics_panel, right_tabs
 
 from .gbif_panel import gbif_buffer_panel
@@ -343,6 +344,7 @@ def results_drawer() -> rx.Component:
                     padding=["0.6rem 0.7rem", "0.6rem 0.75rem", "0.75rem 1rem",
                              "0.75rem 1rem"],
                 ),
+                place_section(S, S.has_point & S.has_result),
             ),
             rx.center(
                 rx.vstack(

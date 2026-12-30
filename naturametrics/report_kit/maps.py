@@ -247,15 +247,21 @@ S2_CS_THRESHOLD = 0.60
 LANDSAT_ANNUAL = "LANDSAT/COMPOSITES/C02/T1_L2_ANNUAL"
 S2_MAX_KM = 50.0
 IMAGERY_MAX_KM = 300.0
+SEASON_SCENES = 20         # with ``fill``: the clearest scenes of the season
+FILL_SCENES = 12           # and of the three years that close its holes
 
 
-def imagery_backdrop(view: MapView, year: int) -> Optional[Tuple[Any, str]]:
+def imagery_backdrop(view: MapView, year: int, fill: bool = False) -> Optional[Tuple[Any, str]]:
     """(visualised ``ee.Image``, attribution) for the view's extent, or None.
 
     ≤ 50 km: Sentinel-2 SR, Cloud Score+ ≥ 0.60, median of the dry season
     (Jun–Sep) of ``year``, falling back to the whole year when the season has
     too few scenes. 50–300 km: the precomputed Landsat annual composite.
     Wider: no imagery — class layers and the locator only.
+
+    ``fill`` (Sentinel-2 only, for a picture someone is waiting for) reads only the clearest scenes,
+    closes the holes that clouds leave with the clearest scenes of the three years around ``year``,
+    and paints what is still empty in pale grey. Without it a cloudy coast comes out black.
     """
     import ee
 
@@ -276,7 +282,16 @@ def imagery_backdrop(view: MapView, year: int) -> Optional[Tuple[Any, str]]:
         dry = masked(f"{year}-06-01", f"{year}-10-01")
         full = masked(f"{year}-01-01", f"{year + 1}-01-01")
         col = ee.ImageCollection(ee.Algorithms.If(dry.size().gte(3), dry, full))
-        img = col.median().visualize(bands=["B4", "B3", "B2"], min=0, max=3000)
+        if fill:                      # where orbits overlap a season has over a hundred scenes
+            col = col.sort("CLOUDY_PIXEL_PERCENTAGE").limit(SEASON_SCENES)
+        bands = ["B4", "B3", "B2"]
+        img = col.median().visualize(bands=bands, min=0, max=3000)
+        if fill:
+            # few and clear scenes, without the per-pixel cloud score: with it this takes a minute
+            wide = (ee.ImageCollection(S2_COLLECTION).filterBounds(region)
+                    .filterDate(f"{year - 1}-01-01", f"{year + 2}-01-01")
+                    .sort("CLOUDY_PIXEL_PERCENTAGE").limit(FILL_SCENES))
+            img = img.unmask(wide.median().visualize(bands=bands, min=0, max=3000)).unmask(220)
         return img, f"Contains modified Copernicus Sentinel data {year}"
     img = ee.Image(ee.ImageCollection(LANDSAT_ANNUAL)
                    .filterDate(f"{year}-01-01", f"{year}-12-31").first())

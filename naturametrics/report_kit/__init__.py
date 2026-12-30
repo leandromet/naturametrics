@@ -17,7 +17,7 @@ from .model import (Block, Brand, Callout, Citation, ContentsItem, ContentsList,
                     MapFigure, PageBreak, Paragraph, ProvenanceTable, Report,
                     ReportMeta, Section, SideBySide, Table, VectorLayer)
 
-KIT_VERSION = "0.1.2"
+KIT_VERSION = "0.2.0"
 
 
 def render_pdf(report: Report) -> bytes:
@@ -32,8 +32,21 @@ def render_html(report: Report) -> bytes:
     return _render(report)
 
 
+def render_share(card, shape: str = "phone") -> bytes:
+    """A ``share.ShareCard`` as PNG bytes: "phone" (1080 x 1350) or "link" (1200 x 630)."""
+    from .share import render_share as _render
+    return _render(card, shape)
+
+
+def render_map_image(comp, title: str, subtitle: str, notes, brand: str, lang: str = "pt",
+                     **kw) -> bytes:
+    """One map as a PNG 1600 px wide, with its legend, sources and date."""
+    from .share import render_map_image as _render
+    return _render(comp, title, subtitle, notes, brand, lang, **kw)
+
+
 __all__ = [
-    "KIT_VERSION", "render_pdf", "render_html",
+    "KIT_VERSION", "render_pdf", "render_html", "render_share", "render_map_image",
     "Block", "Brand", "Callout", "Citation", "ContentsItem", "ContentsList",
     "Figure", "KeyValues", "LegendItem", "LocatorMap", "MapComposition", "MapFigure",
     "PageBreak", "Paragraph", "ProvenanceTable", "Report", "ReportMeta", "Section",

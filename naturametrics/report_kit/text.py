@@ -148,6 +148,11 @@ STRINGS = {
                      "es": "Atribuciones", "fr": "Attributions"},
     "how_to_cite": {"pt": "Como citar", "en": "How to cite", "es": "Cómo citar",
                     "fr": "Comment citer"},
+    "map_not_loaded": {
+        "pt": "O mapa não pôde ser carregado agora. Os números estão completos.",
+        "en": "The map could not be loaded now. The numbers are complete.",
+        "es": "El mapa no se pudo cargar ahora. Los números están completos.",
+        "fr": "La carte n'a pas pu être chargée. Les chiffres sont complets."},
     "north": {"pt": "N", "en": "N", "es": "N", "fr": "N"},
 }
 

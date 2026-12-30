@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.play_years import year_control
 from ...config.settings import BUFFER_PREVIEW_RADIUS_KM
 from ..config import aafc
 from ..config import datasets as ds
@@ -186,11 +187,7 @@ def aci_control() -> rx.Component:
                              variant="solid"),
                     width="100%",
                 ),
-                rx.slider(
-                    min=aafc.ACI_YEAR_START, max=aafc.ACI_YEAR_END, step=1,
-                    default_value=[aafc.ACI_YEAR_END],
-                    on_change=S.set_aci_year, width="100%",
-                ),
+                year_control(S, S.aci_year, aafc.ACI_YEAR_START, aafc.ACI_YEAR_END, S.set_aci_year),
                 rx.hstack(
                     rx.text(str(aafc.ACI_YEAR_START), size="1", color_scheme="gray"),
                     rx.spacer(),

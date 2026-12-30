@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.play_years import year_control
 from ...config.settings import BUFFER_PREVIEW_RADIUS_KM
 from ..config import nlcd
 from ..config import datasets as ds
@@ -178,11 +179,7 @@ def nlcd_control() -> rx.Component:
                              variant="solid"),
                     width="100%",
                 ),
-                rx.slider(
-                    min=nlcd.NLCD_YEAR_START, max=nlcd.NLCD_YEAR_END, step=1,
-                    default_value=[nlcd.NLCD_YEAR_END],
-                    on_change=S.set_nlcd_year, width="100%",
-                ),
+                year_control(S, S.nlcd_year, nlcd.NLCD_YEAR_START, nlcd.NLCD_YEAR_END, S.set_nlcd_year),
                 rx.hstack(
                     rx.text(str(nlcd.NLCD_YEAR_START), size="1", color_scheme="gray"),
                     rx.spacer(),

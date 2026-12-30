@@ -388,6 +388,29 @@ class USLayersMixin(rx.State, mixin=True):
             await self._mint(f"us:nlcd:{year}",
                              lambda: layer_service.nlcd_spec(year))
 
+    # Play the years (state/_play.py) ------------------------------------- #
+
+    def _play_shown(self) -> bool:
+        return self.show_nlcd
+
+    def _play_frames(self) -> list[int]:
+        return list(nlcd.years_for(self.layer_region) or [])
+
+    def _play_year(self) -> int:
+        return int(self.nlcd_year)
+
+    def _play_set(self, year: int) -> None:
+        self.nlcd_year = year
+
+    def _play_missing(self, year: int) -> list:
+        """What is not in the cache for a year: (key, how to make it)."""
+        lid, y = self._nlcd_lid(year)
+        region = self.layer_region
+        return [] if lid in self._url_cache else [(lid, lambda: layer_service.nlcd_spec(y, region=region))]
+
+    def _play_store(self, key, url: str) -> None:
+        self._url_cache[key] = url
+
     @rx.event(background=True)
     async def set_nlcd_year(self, value: list[int | float]):
         raw = value[0] if isinstance(value, (list, tuple)) else value

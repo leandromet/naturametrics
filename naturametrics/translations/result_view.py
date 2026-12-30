@@ -1,6 +1,9 @@
 """Words of the opening of a result and of its "then and now" chart, for the four pages."""
 
 VIEW_PT = {
+    "play_years": "Passar os anos",
+    "play_stop": "Parar",
+    "play_step_note": "Seu aparelho pede menos movimento: cada toque avança um ano.",
     "classes_label": "Classes",
     "classes_simple": "Simples",
     "classes_full": "Completas",
@@ -15,6 +18,9 @@ VIEW_PT = {
 }
 
 VIEW_EN = {
+    "play_years": "Play the years",
+    "play_stop": "Stop",
+    "play_step_note": "Your device asks for less motion: each press moves one year.",
     "classes_label": "Classes",
     "classes_simple": "Simple",
     "classes_full": "Full",

@@ -391,6 +391,28 @@ class WorldLayersMixin(rx.State, mixin=True):
             for lid, g, y in lids:
                 await self._mint(lid, lambda g=g, y=y: layer_service.glc_spec(y, g))
 
+    # Play the years (state/_play.py) ------------------------------------- #
+
+    def _play_shown(self) -> bool:
+        return self.show_glc
+
+    def _play_frames(self) -> list[int]:
+        return list(glc.GLC_YEARS)
+
+    def _play_year(self) -> int:
+        return int(self.glc_year)
+
+    def _play_set(self, year: int) -> None:
+        self.glc_year = year
+
+    def _play_missing(self, year: int) -> list:
+        """What is not in the cache for a year: (key, how to make it)."""
+        return [(lid, lambda g=g, y=y: layer_service.glc_spec(y, g))
+                for lid, g, y in self._glc_lids(year) if lid not in self._url_cache]
+
+    def _play_store(self, key, url: str) -> None:
+        self._url_cache[key] = url
+
     @rx.event(background=True)
     async def set_glc_year(self, value: list[int | float]):
         raw = value[0] if isinstance(value, (list, tuple)) else value

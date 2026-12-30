@@ -17,6 +17,7 @@ from ..config import settings as st
 from ..services import change_mask as cm
 from ..services.biomass import AGB_YEARS
 from ..state import AppState
+from .play_years import year_control
 from .user_points import enviar_dados_dialog
 
 
@@ -147,14 +148,7 @@ def mapbiomas_control() -> rx.Component:
                              color_scheme="green", variant="solid"),
                     width="100%",
                 ),
-                rx.slider(
-                    min=mb.MAPBIOMAS_YEAR_START,
-                    max=mb.MAPBIOMAS_YEAR_END,
-                    step=1,
-                    default_value=[mb.MAPBIOMAS_YEAR_END],
-                    on_change=AppState.set_mapbiomas_year,
-                    width="100%",
-                ),
+                year_control(AppState, AppState.mapbiomas_year, mb.MAPBIOMAS_YEAR_START, mb.MAPBIOMAS_YEAR_END, AppState.set_mapbiomas_year),
                 rx.hstack(
                     rx.text(str(mb.MAPBIOMAS_YEAR_START), size="1", color_scheme="gray"),
                     rx.spacer(),

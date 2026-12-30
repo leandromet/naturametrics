@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ...components.play_years import year_control
 from ...config.settings import BUFFER_PREVIEW_RADIUS_KM
 from ..config import glc
 from ..config import datasets as ds
@@ -178,11 +179,7 @@ def glc_control() -> rx.Component:
                              variant="solid"),
                     width="100%",
                 ),
-                rx.slider(
-                    min=glc.GLC_YEAR_START, max=glc.GLC_YEAR_END, step=1,
-                    default_value=[glc.GLC_YEAR_END],
-                    on_change=S.set_glc_year, width="100%",
-                ),
+                year_control(S, S.glc_year, glc.GLC_YEAR_START, glc.GLC_YEAR_END, S.set_glc_year),
                 rx.hstack(
                     rx.text(str(glc.GLC_YEAR_START), size="1", color_scheme="gray"),
                     rx.spacer(),

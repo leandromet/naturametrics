@@ -47,6 +47,7 @@ PLACE_PT = {
     "heat_night": "Noite, aqui (°C)", "heat_night_ring": "Noite, anel (°C)",
     "heat_night_diff": "Diferença de noite (°C)",
     "heat_chart_day": "Diferença de dia", "heat_chart_night": "Diferença de noite",
+    "heat_drift": "horário do satélite muda →",
     "heat_axis": "Aqui menos o anel (°C)",
 
     "water_title": "Água ano a ano",
@@ -137,6 +138,7 @@ PLACE_EN = {
     "heat_night": "Night, here (°C)", "heat_night_ring": "Night, ring (°C)",
     "heat_night_diff": "Night difference (°C)",
     "heat_chart_day": "Day difference", "heat_chart_night": "Night difference",
+    "heat_drift": "satellite time shifts →",
     "heat_axis": "Here minus the ring (°C)",
 
     "water_title": "Water by year",

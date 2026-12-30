@@ -935,6 +935,27 @@ class LayersMixin(rx.State, mixin=True):
 
         await self._ensure_year(self.mapbiomas_year)
 
+    # Play the years (state/_play.py) ------------------------------------- #
+
+    def _play_shown(self) -> bool:
+        return self.show_mapbiomas
+
+    def _play_frames(self) -> list[int]:
+        return list(range(mb.MAPBIOMAS_YEAR_START, mb.MAPBIOMAS_YEAR_END + 1))
+
+    def _play_year(self) -> int:
+        return int(self.mapbiomas_year)
+
+    def _play_set(self, year: int) -> None:
+        self.mapbiomas_year = year
+
+    def _play_missing(self, year: int) -> list:
+        """What is not in the cache for a year: (key, how to make it)."""
+        return [] if year in self._mb_urls else [(year, lambda: layer_service.mapbiomas_spec(year))]
+
+    def _play_store(self, key, url: str) -> None:
+        self._mb_urls[key] = url
+
     @rx.event(background=True)
     async def set_mapbiomas_year(self, value: list[int | float] | int | str):
         """Move to a different MapBiomas year.

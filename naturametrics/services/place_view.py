@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from ..config.place_data import LST_DRIFT_YEAR
 from ..report_kit.text import fmt_num
 from ..translations.place_data import PLACE_EN, PLACE_PT
 
@@ -174,6 +175,9 @@ def figure(res: dict, lang: str):
             line("day_diff", W["heat_chart_day"], WARM)
             line("night_diff", W["heat_chart_night"], COOL, dash="dash", symbol="square")
             fig.add_hline(y=0, line=dict(color="#666666", width=1))
+            if x[0] < LST_DRIFT_YEAR <= x[-1]:
+                fig.add_vline(x=LST_DRIFT_YEAR - 0.5, line=dict(color="#666666", width=1, dash="dot"),
+                              annotation=dict(text=W["heat_drift"], font=dict(size=10), xanchor="right", yanchor="bottom", y=0))
             fig.update_yaxes(title=W["heat_axis"])
         elif theme == "water":
             parts = ([("all_ha", "water_all", WATER_ALL), ("part_ha", "water_part", WATER_PART)]

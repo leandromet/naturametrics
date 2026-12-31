@@ -46,8 +46,8 @@ max-instances  4
 ```
 
 **Why `--concurrency 400`** (it was 40 until 30 December 2026): Cloud Run counts each file of a page as a
-request, about 20 per visitor. At 40, five visitors at once started a second instance, and a new instance
-rebuilds the whole site first (`reflex run --env prod`), about a minute. In the test all five timed out.
+request, about 20 per visitor. At 40, five visitors at once started a second instance, which at the time
+rebuilt the whole site first, about a minute. In the test all five timed out.
 At 400, ten visitors at once were all served by 1 vCPU, the slowest in 9.5 seconds. The CPU target of 0.9
 avoids the same problem from the other trigger: by default a second instance starts at about 60% of the CPU. The state of each session still lives in memory,
 a few MB each, so watch the memory chart if there are ever more than 100 visitors at once.
@@ -114,7 +114,7 @@ gcloud run deploy naturametrics \
 `data/cache/` while keeping `data/ifn_points.csv`, the one data file the image needs.
 
 `PORT` is injected by Cloud Run and must not be set manually. The container runs
-`reflex run --env prod --single-port`, so frontend and backend share it; the dev-time
+`python serve.py`, so frontend and backend share it; the dev-time
 3010/8011 split does not apply.
 
 ### Verify
@@ -252,8 +252,10 @@ Three known causes, in order of likelihood:
    testing the image.
 
 **Slow cold start.** The frontend production build is baked into the image
-(`reflex export --frontend-only` at build time). If cold starts regress, check that step
-still runs — without it every cold start pays a multi-minute Vite build.
+(`reflex export --frontend-only` at build time) and `serve.py` only serves it: about 4 seconds with
+1 CPU on the local test machine. Until 31 December 2026 the image started with `reflex run --env prod`, which built
+everything again at each start. Settings that end up in the pages are ENV lines in the Dockerfile;
+`tests/test_dockerfile_settings.py` keeps them equal to `cloudbuild.yaml`.
 
 **SPOT layers disabled.** Expected until the *Brazil Forest Imagery Dataset 2008* licence
 is accepted for **this** service account. `NM_SPOT_ENABLED=false` makes them fail closed

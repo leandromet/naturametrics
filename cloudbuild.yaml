@@ -68,12 +68,11 @@ steps:
       - --service-account=${_RUNTIME_SA}
       # Size from 30 days of use (2026-12-30): memory peaked at 1.4 GiB, CPU at 0.7 core.
       # Concurrency counts every file of a page, not visitors: at 40, five visitors
-      # already started a second instance, which rebuilds the site for a minute first.
+      # already started a second instance.
       - --cpu=1
       - --memory=2Gi
       - --concurrency=400
-      # Default is about 60% of the CPU. With 1 CPU, ten visitors passed it and were
-      # sent to a second instance that was still building the site.
+      # Default is about 60% of the CPU, which ten visitors pass with 1 CPU.
       - --scaling-cpu-target=0.9
       - --timeout=300
       - --min-instances=0

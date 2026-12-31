@@ -43,11 +43,16 @@ ENV REFLEX_ENV=prod \
 
 # ── Frontend toolchain + build, baked into the image ─────────────────────────
 # `reflex init` installs node_modules under .web/. `reflex export --frontend-only`
-# then runs the Vite production build at IMAGE BUILD time rather than on first
-# request — without it every cold start pays a multi-minute frontend build, which
-# Cloud Run's startup probe will not wait for.
+# then runs the Vite production build once, here; serve.py only serves the result.
+# The settings below end up inside the pages, so they must be present now. Keep them
+# equal to --set-env-vars in cloudbuild.yaml (tests/test_dockerfile_settings.py).
+# node_modules is only needed by the build.
+ENV NM_GA_MEASUREMENT_ID=G-HKS5YTT9DP \
+    NM_BASEMAP=google_hybrid \
+    NM_SPOT_ENABLED=false
 RUN reflex init \
-    && reflex export --frontend-only --no-zip
+    && BACKEND_PORT=8080 reflex export --frontend-only --no-zip \
+    && rm -rf .web/node_modules
 
 # ── Build-time smoke test ────────────────────────────────────────────────────
 # Catches import errors and — importantly — Reflex event-handler signature
@@ -63,6 +68,5 @@ print('App builds OK')"
 ENV PORT=8080
 EXPOSE 8080
 
-# --single-port     → frontend and backend share $PORT (required on Cloud Run)
-# --backend-host    → 0.0.0.0 so Cloud Run's health checks reach the container
-CMD ["sh", "-c", "reflex run --env prod --single-port --backend-port ${PORT:-8080} --backend-host 0.0.0.0 --loglevel info"]
+# Not `reflex run`: it would build the whole site again at every start (see serve.py).
+CMD ["python", "serve.py"]
